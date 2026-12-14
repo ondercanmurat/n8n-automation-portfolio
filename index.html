@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Event registration review · Murat Can Önder</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b1e36;--muted:#58607a;--line:#dfe3ed;--violet:#593cd0;--soft:#f3f0ff}
+body{background:#f7f8fb;color:var(--ink);margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+button{cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:9px;transition:background-color .15s,border-color .15s}
+button:focus-visible{outline:3px solid #5c43bf;outline-offset:3px}
+button:hover{background:#eceef7}
+button:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1152px;width:92%;margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.align,.toolbar,footer,.brand,.lang,.tabs,.action,.title,.source,.end{display:flex;align-items:center}
+header .wrap,.toolbar,footer{justify-content:space-between;gap:12px}
+header .wrap{min-height:70px}
+.brand{font-weight:700;font-size:16px;letter-spacing:-.45px;gap:11px}
+.mono,.eyebrow,.count,.ref,.number{font-family:Consolas,"Courier New",monospace}
+.mark{background:var(--ink);border-radius:11px;color:white;display:grid;place-items:center;width:36px;height:36px}
+.title{gap:16px}
+.sub{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);border-left:1px solid var(--line);padding-left:16px}
+.lang,.tabs{background:#edeff5;padding:4px;gap:2px;border-radius:11px;flex-shrink:0}
+.lang button,.tabs button{font-size:13px;font-weight:600;line-height:1.4;min-height:32px;padding:6px 12px;color:var(--muted)}
+.lang button[aria-pressed=true],.tabs button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #21233920;border-radius:8px}
+.hero{display:grid;grid-template-columns:1fr 1.3fr;gap:5%;align-items:center;padding:38px 0 32px}
+.eyebrow{display:flex;align-items:center;gap:8px;text-transform:uppercase;color:var(--violet);font-weight:bold;font-size:12px;letter-spacing:1.25px}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:2px;background:#ff705c}
+h1{font-size:clamp(38px,4.25vw,61px);line-height:1.01;letter-spacing:-.053em;margin:16px 0 14px;font-weight:700}
+h1 span:last-child{color:var(--violet)}
+p{color:var(--muted);margin:0}
+.lead{font-size:16px;line-height:1.55;max-width:422px;min-height:3.1em}
+.action{gap:7px;font-size:13px;font-weight:600}
+.link{margin:12px 0 0;color:var(--violet);padding:5px 0}
+.link:hover{text-decoration:underline;background:none}
+svg{display:block;flex-shrink:0}
+.map,.ledger{border:1px solid var(--line);border-radius:22px;background:white;box-shadow:0px 6px 18px #35385a06}
+.map{overflow:hidden}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px 12px}
+.version{font-size:12px;color:var(--muted);font-weight:600}
+.graph{position:relative;background:radial-gradient(#dadde9 .8px,transparent .9px) 0 0/14px 14px,#f8f9fd;height:196px;overflow:hidden;border-block:1px solid #e5e7f2}
+.wires{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.wires path{fill:none;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#moving{stroke:#fff;stroke-dasharray:3 38;animation:pulse 4s linear infinite}
+@keyframes pulse{to{stroke-dashoffset:-123}}
+@media(prefers-reduced-motion:reduce){#moving{display:none}}
+.source,.gate,.end{position:absolute;top:50%;transform:translateY(-50%);border:1px solid var(--line);background:white;border-radius:13px;box-shadow:0 3px 5px #19284807}
+.source{left:4%;width:23%;flex-direction:column;align-items:center;gap:3px;justify-content:center;font-size:13px;font-weight:600;color:var(--muted);height:100px}
+.source strong{color:var(--ink);font-size:25px;line-height:1.15}
+.gate{display:grid;place-items:center;left:43%;transform:translate(-50%,-50%);width:53px;height:53px;background:var(--ink);border:4px solid #e4e6ef;border-radius:17px;color:white;box-shadow:0 0 0 4px white}
+.end{right:4%;width:37%;height:45px;justify-content:flex-start;padding:0 11px;gap:9px;font-weight:600;font-size:14px}
+.end:nth-of-type(1){top:19%}
+.end:nth-of-type(3){top:81%}
+.NEW{--c:#077457;--bg:#e1f7ee;--border:#46a888}
+.DUPLICATE{--c:#6343ba;--bg:#f0ebff;--border:#8760e4}
+.REVIEW{--c:#935006;--bg:#fff0d9;--border:#d69236}
+.end .ico,.badge{background:var(--bg);color:var(--c)}
+.end .ico{display:grid;place-items:center;border-radius:8px;height:26px;width:26px;flex-shrink:0}
+.end:hover,.end[aria-pressed=true]{border-color:var(--border);background:var(--bg)}
+.count{font-size:19px;margin-left:auto}
+.note{font-size:13px;margin:12px 18px 14px;line-height:1.45}
+.ledger{overflow:hidden}
+.toolbar{padding:18px 22px;flex-wrap:wrap}
+h2{font-size:19px;letter-spacing:-.5px;margin:0}
+.number{font-size:13px;color:var(--muted);background:#f1f3f8;padding:3px 7px;border-radius:6px}
+.align{gap:10px}
+.outline{padding:8px 11px;border:1px solid var(--line);background:white}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th{font-size:12px;background:#f8f9fc;padding:11px 12px;color:var(--muted);font-weight:600;border-top:1px solid #e7ebf3}
+td{padding:11px 12px;border-top:1px solid #edf0f5}
+td:first-child,th:first-child{padding-left:23px}
+td:last-child,th:last-child{padding-right:23px}
+tr:hover td{background:#f9faff}
+.ref,.why,.email{font-size:13px;color:var(--muted)}
+.email{display:block}
+.badge{padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.badge:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.msg{padding:30px 15px;text-align:center;border-top:1px solid var(--line)}
+footer{font-size:13px;margin:20px 2px 30px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ .hero{gap:3%;grid-template-columns:.9fr 1.18fr}
+ .end{width:41%;right:2%;gap:6px;padding:0 8px;font-size:13px}
+ .wrap{width:94%}
+ .source{left:3%;width:25%}
+ .note{min-height:37px;margin:10px 12px}
+ .switch{padding:12px}
+ .why{max-width:210px}
+}
+@media(max-width:800px){
+ .wrap{width:92%}
+ .hero{grid-template-columns:1fr;gap:20px;padding:24px 0}
+ .lead{max-width:100%;min-height:0;font-size:15px}
+ h1{font-size:44px}
+ .note{min-height:0}
+ .sub{display:none}
+ .link{margin-top:8px}
+ table,tbody{display:block}
+ thead{display:none}
+ tr{display:grid;grid-template-columns:1fr auto;gap:4px 5px;padding:13px 16px;border-top:1px solid #e8eaf4;align-items:center}
+ td,td:first-child,td:last-child{padding:0;border:none;display:block;max-width:none}
+ .ref{grid-area:1 / 2;text-align:right;font-size:11px}
+ .who{grid-area:1 / 1;overflow-wrap:anywhere}
+ .when{grid-area:2 / 1;font-size:13px}
+ .status{grid-area:2 / 2;text-align:right}
+ .why{grid-area:3 / 1 / auto / 3}
+ .toolbar{padding:14px 15px}
+ .badge{font-size:11px;padding:3px 8px}
+ footer{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:510px){
+ .version{display:none}
+ header .wrap{min-height:61px}
+ .brand{font-size:15px;gap:7px}
+ .mark{width:32px;height:32px}
+ .lang button{padding:5px 9px}
+ .tabs{width:100%}
+ .tabs button{flex:1;padding:6px}
+ .graph{height:178px}
+ .source{font-size:12px}
+ .gate{width:42px;height:42px;border-radius:14px}
+ .end{font-size:12px;gap:5px;height:42px;width:42%}
+ .end .ico{width:20px;height:22px}
+ .end .ico svg{width:14px}
+ .count{font-size:17px}
+ h1{font-size:41px}
+ .eyebrow{font-size:11px}
+ .map,.ledger{border-radius:17px}
+ h2{font-size:16px}
+ .toolbar .align{gap:5px}
+ .outline{font-size:12px;padding:8px}
+}
+@media(max-width:370px){.end .ico{display:none}.tabs button{font-size:12px}.end{padding:0 7px}.brand{font-size:14px}.graph{height:170px}.gate{width:36px;height:38px}.gate svg{width:20px}.toolbar{gap:8px}.why{font-size:12px}}
+</style></head>
+<body>
+<header><div class="wrap">
+ <div class="title"><div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6l8 10 8-10v12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="6" r="2.3" stroke="none" fill="#ff816d"/></svg></span>Murat Can Önder</div><span class="sub" data-t="portfolio"></span></div>
+ <div class="lang" aria-label="Language"><button id="tr">TR</button><button id="en">EN</button></div>
+</div></header>
+<main class="wrap">
+ <section class="hero">
+ <div>
+  <div class="eyebrow" data-t="overline"></div>
+  <h1><span data-t="one"></span><br><span data-t="two"></span></h1>
+  <p class="lead" data-t="story"></p>
+  <button id="maya" class="action link"><span data-t="maya"></span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+ </div>
+ <div class="map">
+  <div class="switch"><div class="tabs"><button id="run0" data-t="first"></button><button id="run1" data-t="second"></button></div><span class="version mono">n8n 2.50.11</span></div>
+  <div class="graph">
+   <svg aria-hidden="true" class="wires" viewBox="0 0 500 200" preserveAspectRatio="none">
+    <path stroke="#a1a8c3" d="M130 100H215"/>
+    <path stroke="#48af8b" d="M215 100C265 100 249 38 298 38"/>
+    <path stroke="#9d83e5" d="M215 100H298"/>
+    <path stroke="#d79539" d="M215 100C265 100 249 162 298 162"/>
+    <path id="moving" d="M130 100H215C265 100 249 38 298 38M215 100H298M215 100C265 100 249 162 298 162"/>
+   </svg>
+   <div class="source"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#6650ca" fill="none" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h8M8 17h4"/></svg><strong class="mono">12</strong><span data-t="forms"></span></div>
+   <div class="gate"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="4" cy="12" r="2.4"/><circle cx="19" cy="5" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M6.5 12H9c3 0 2-7 5.5-7H16M9 12c3 0 2 7 5.5 7H16"/></svg></div>
+   <button class="end NEW" id="NEW"><span class="ico"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="m4 10 4 4 8-9"/></svg></span><span data-t="NEW"></span><span class="count"></span></button>
+   <button class="end DUPLICATE" id="DUPLICATE"><span class="ico"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M5 13c-1 0-2-1-2-2V5q0-2 2-2h6q2 0 2 2"/></svg></span><span data-t="DUPLICATE"></span><span class="count"></span></button>
+   <button class="end REVIEW" id="REVIEW"><span class="ico"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.8"/><path d="m14 14 4 4"/></svg></span><span data-t="REVIEW"></span><span class="count"></span></button>
+  </div>
+  <p class="note" id="note" aria-live="polite"></p>
+ </div>
+ </section>
+ <section class="ledger" id="ledger">
+  <div class="toolbar">
+   <div class="align" aria-live="polite"><h2 id="listTitle"></h2><span id="total" class="number"></span></div>
+   <div class="align"><button class="outline action" id="reset" data-t="all"></button>
+    <button class="outline action" id="download"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg><span data-t="csv"></span></button>
+   </div>
+  </div>
+  <table><thead><tr><th data-t="ref"></th><th data-t="person"></th><th data-t="session"></th><th data-t="output"></th><th data-t="why"></th></tr></thead><tbody id="entries"></tbody></table>
+  <p class="msg" hidden id="empty" data-t="empty"></p>
+ </section>
+ <footer><span data-t="source"></span><span class="mono">MCO &nbsp; / &nbsp; n8n &nbsp; 01</span></footer>
+</main>
+<script>
+"use strict";
+// Both sets of rows come directly from the n8n Code node in separate test runs.
+const data=[[{"ref":"F-101","session":"ANK-04","name":"Maya Stone","email":"maya@example.org","status":"NEW","reason":"FIRST_VALID","matched_ref":""},{"ref":"F-102","session":"ANK-04","name":"Maya Stone","email":"maya@example.org","status":"DUPLICATE","reason":"SAME_BATCH","matched_ref":"F-101"},{"ref":"F-103","session":"TAK-06","name":"Maya Stone","email":"maya@example.org","status":"NEW","reason":"FIRST_VALID","matched_ref":""},{"ref":"F-104","session":"ANK-04","name":"Alex Huang","email":"alex@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"CRM-91"},{"ref":"F-105","session":"KOZ-07","name":"Noah Park","email":"","status":"REVIEW","reason":"MISSING_EMAIL","matched_ref":""},{"ref":"F-106","session":"KOZ-07","name":"Noah Park","email":"noah@example.org","status":"NEW","reason":"FIRST_VALID","matched_ref":""},{"ref":"F-107","session":"TAK-06","name":"Ada Deniz","email":"ada@example.org","status":"NEW","reason":"FIRST_VALID","matched_ref":""},{"ref":"F-108","session":"TAK-06","name":"Ada Deniz","email":"ada@example.org","status":"DUPLICATE","reason":"SAME_BATCH","matched_ref":"F-107"},{"ref":"F-109","session":"ANK-04","name":"Riley Lake","email":"riley@","status":"REVIEW","reason":"INVALID_EMAIL","matched_ref":""},{"ref":"F-110","session":"KOZ-07","name":"Leo Chen","email":"leo@example.org","status":"NEW","reason":"FIRST_VALID","matched_ref":""},{"ref":"F-111","session":"OTHER","name":"Kim River","email":"kim@example.org","status":"REVIEW","reason":"UNKNOWN_SESSION","matched_ref":""},{"ref":"F-112","session":"KOZ-07","name":"Leo Chen","email":"leo@example.org","status":"DUPLICATE","reason":"SAME_BATCH","matched_ref":"F-110"}],[{"ref":"F-101","session":"ANK-04","name":"Maya Stone","email":"maya@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-101"},{"ref":"F-102","session":"ANK-04","name":"Maya Stone","email":"maya@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-101"},{"ref":"F-103","session":"TAK-06","name":"Maya Stone","email":"maya@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-103"},{"ref":"F-104","session":"ANK-04","name":"Alex Huang","email":"alex@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"CRM-91"},{"ref":"F-105","session":"KOZ-07","name":"Noah Park","email":"","status":"REVIEW","reason":"MISSING_EMAIL","matched_ref":""},{"ref":"F-106","session":"KOZ-07","name":"Noah Park","email":"noah@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-106"},{"ref":"F-107","session":"TAK-06","name":"Ada Deniz","email":"ada@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-107"},{"ref":"F-108","session":"TAK-06","name":"Ada Deniz","email":"ada@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-107"},{"ref":"F-109","session":"ANK-04","name":"Riley Lake","email":"riley@","status":"REVIEW","reason":"INVALID_EMAIL","matched_ref":""},{"ref":"F-110","session":"KOZ-07","name":"Leo Chen","email":"leo@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-110"},{"ref":"F-111","session":"OTHER","name":"Kim River","email":"kim@example.org","status":"REVIEW","reason":"UNKNOWN_SESSION","matched_ref":""},{"ref":"F-112","session":"KOZ-07","name":"Leo Chen","email":"leo@example.org","status":"DUPLICATE","reason":"EXISTING_RECORD","matched_ref":"F-110"}]];
+const copy={
+ tr:{portfolio:"Otomasyon portföyü",overline:"01  /  n8n  ·  Fuar kayıtları",one:"Tek e-posta.",two:"İki ayrı fuar.",story:"Maya, Ankara için iki kez, Taksim için bir kez form doldurdu. Akış, Ankara’daki tekrarı ayırdı ve iki fuar için de birer kayıt tuttu.",maya:"Maya’nın üç başvurusunu gör",first:"İlk kontrol",second:"Aynı listeyi tekrar işle",forms:"Başvuru",NEW:"Yeni kayıt",DUPLICATE:"Tekrar",REVIEW:"İnceleme",notes:["12 başvuruyu mevcut 1 kayıtla karşılaştırdık. Bir gruba tıklayarak ilgili satırları görebilirsin.","İlk turda kabul edilen 5 kaydı mevcut listeye ekledik. Aynı 12 başvurudan bu kez yeni kayıt çıkmadı."],title:"Başvurular",all:"Tümü",csv:"CSV indir",ref:"Form",person:"Katılımcı",session:"Fuar",output:"Sonuç",why:"Karar gerekçesi",empty:"Bu grupta kayıt yok.",source:"İki n8n testinin kaydedilmiş sonuçları. Tüm katılımcılar kurgusaldır. Canlı CRM bağlantısı yoktur.",'ANK-04':"4 Şub · Ankara",'TAK-06':"6 Şub · Taksim",'KOZ-07':"7 Şub · Kozyatağı",OTHER:"Bilinmeyen fuar",EXISTING_RECORD:"Mevcut listede var",SAME_BATCH:"Aynı fuar ve e-posta",FIRST_VALID:"Bu fuar için ilk geçerli başvuru",MISSING_EMAIL:"E-posta eksik",INVALID_EMAIL:"E-posta biçimi hatalı",UNKNOWN_SESSION:"Fuar kodu tanımsız",distinct:"Aynı e-posta, farklı fuar",fixed:"E-posta tamamlandı"},
+ en:{portfolio:"Automation portfolio",overline:"01  /  n8n  ·  Event registrations",one:"One email.",two:"Two events.",story:"Maya signed up twice for Ankara and once for Taksim. The workflow caught the repeat and kept one registration for each event.",maya:"See Maya’s three submissions",first:"First run",second:"Replay the same batch",forms:"Submissions",NEW:"New",DUPLICATE:"Duplicate",REVIEW:"Review",notes:["We checked 12 submissions against one saved registration. Select a group to inspect the results.","We added the 5 approved rows to the existing list. Replaying the same 12 submissions produced no new registrations."],title:"Submissions",all:"Show all",csv:"Export CSV",ref:"Form",person:"Attendee",session:"Event",output:"Decision",why:"Reason",empty:"No registrations in this group.",source:"Recorded results from two n8n runs using fictional attendees. No live CRM connection.",'ANK-04':"Feb 4 · Ankara",'TAK-06':"Feb 6 · Taksim",'KOZ-07':"Feb 7 · Kozyatağı",OTHER:"Unknown event",EXISTING_RECORD:"Already on file",SAME_BATCH:"Same event and email",FIRST_VALID:"First valid entry for this event",MISSING_EMAIL:"Missing email",INVALID_EMAIL:"Invalid email format",UNKNOWN_SESSION:"Unrecognized event code",distinct:"Same email, different event",fixed:"Missing email supplied"}
+};
+const el=id=>document.getElementById(id), groups=["NEW","DUPLICATE","REVIEW"];
+let lang=location.hash==="#tr"?"tr":"en", run=0, filter="", visible=[];
+function render(){
+ const t=copy[lang], rows=data[run];
+ document.documentElement.lang=lang;
+ document.title=t.overline+" · Murat Can Önder";
+ for(const a of document.querySelectorAll("[data-t]"))a.textContent=t[a.dataset.t];
+ for(const code of ["tr","en"])el(code).setAttribute("aria-pressed",code===lang);
+ for(const num of [0,1])el("run"+num).setAttribute("aria-pressed",num===run);
+ el("note").textContent=t.notes[run];
+ for(const key of groups){
+  el(key).querySelector(".count").textContent=rows.filter(r=>r.status===key).length;
+  el(key).setAttribute("aria-pressed",key===filter);
+ }
+ visible=rows.filter(r=>!filter||(filter==="Maya"?r.email==="maya@example.org":r.status===filter));
+ el("total").textContent=visible.length;
+ el("listTitle").textContent=filter==="Maya"?"Maya Stone":t[filter]||t.title;
+ el("reset").hidden=!filter;
+ el("download").disabled=!visible.length;
+ el("empty").hidden=visible.length>0;
+ el("entries").replaceChildren();
+ for(const r of visible){
+  const tr=el("entries").insertRow();
+  const cell=(key,text)=>{const td=tr.insertCell();td.className=key;td.textContent=text;return td;};
+  cell("ref",r.ref);
+  const name=document.createElement("strong"), email=document.createElement("span");
+  name.textContent=r.name;email.textContent=r.email||"—";email.className="email";
+  cell("who","").append(name,email);
+  cell("when",t[r.session]);
+  const badge=document.createElement("span");badge.className="badge "+r.status;badge.textContent=t[r.status];
+  cell("status","").append(badge);
+  const reason=r.status==="NEW"&&r.ref==="F-103"?t.distinct:r.status==="NEW"&&r.ref==="F-106"?t.fixed:t[r.reason];
+  cell("why",reason+(r.matched_ref?" · "+r.matched_ref:""));
+ }
+}
+function choose(k){
+ filter=k===filter?"":k;render();
+ if(k==="Maya"||innerWidth<801) el("ledger").scrollIntoView({block:"start"});
+}
+for(const k of groups)el(k).onclick=()=>choose(k);
+for(const num of [0,1])el("run"+num).onclick=()=>{run=num;filter="";render()};
+for(const code of ["tr","en"])el(code).onclick=()=>{lang=code;render()};
+el("reset").onclick=()=>choose("");
+el("maya").onclick=()=>{filter="";choose("Maya")};
+el("download").onclick=()=>{
+ if(!visible.length)return;
+ const columns=Object.keys(visible[0]);
+ const quote=v=>/[",\n\r]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
+ const csv=[columns.join(","),...visible.map(r=>columns.map(k=>quote(r[k])).join(","))].join("\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download=(run?"replay-":"first-")+(filter||"all").toLowerCase()+".csv";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+render();
+</script></body></html>

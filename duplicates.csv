@@ -1,0 +1,5 @@
+﻿ref,session,name,email,status,reason,matched_ref
+F-102,ANK-04,Maya Stone,maya@example.org,DUPLICATE,SAME_BATCH,F-101
+F-104,ANK-04,Alex Huang,alex@example.org,DUPLICATE,EXISTING_RECORD,CRM-91
+F-108,TAK-06,Ada Deniz,ada@example.org,DUPLICATE,SAME_BATCH,F-107
+F-112,KOZ-07,Leo Chen,leo@example.org,DUPLICATE,SAME_BATCH,F-110

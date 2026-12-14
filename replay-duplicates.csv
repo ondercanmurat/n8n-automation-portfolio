@@ -1,0 +1,10 @@
+﻿ref,session,name,email,status,reason,matched_ref
+F-101,ANK-04,Maya Stone,maya@example.org,DUPLICATE,EXISTING_RECORD,F-101
+F-102,ANK-04,Maya Stone,maya@example.org,DUPLICATE,EXISTING_RECORD,F-101
+F-103,TAK-06,Maya Stone,maya@example.org,DUPLICATE,EXISTING_RECORD,F-103
+F-104,ANK-04,Alex Huang,alex@example.org,DUPLICATE,EXISTING_RECORD,CRM-91
+F-106,KOZ-07,Noah Park,noah@example.org,DUPLICATE,EXISTING_RECORD,F-106
+F-107,TAK-06,Ada Deniz,ada@example.org,DUPLICATE,EXISTING_RECORD,F-107
+F-108,TAK-06,Ada Deniz,ada@example.org,DUPLICATE,EXISTING_RECORD,F-107
+F-110,KOZ-07,Leo Chen,leo@example.org,DUPLICATE,EXISTING_RECORD,F-110
+F-112,KOZ-07,Leo Chen,leo@example.org,DUPLICATE,EXISTING_RECORD,F-110

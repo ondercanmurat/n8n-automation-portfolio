@@ -1,0 +1,4 @@
+﻿ref,session,name,email,status,reason,matched_ref
+F-105,KOZ-07,Noah Park,,REVIEW,MISSING_EMAIL,
+F-109,ANK-04,Riley Lake,riley@,REVIEW,INVALID_EMAIL,
+F-111,OTHER,Kim River,kim@example.org,REVIEW,UNKNOWN_SESSION,

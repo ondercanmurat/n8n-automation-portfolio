@@ -1,0 +1,288 @@
+{
+  "name": "Event registrations | Clean, match and route",
+  "nodes": [
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973121",
+      "name": "Run sample",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973122",
+      "name": "Registration batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Synthetic records. Replace all three arrays together. No credentials needed.\nconst batch = {\n  \"sessions\": [\n    \"ANK-04\",\n    \"TAK-06\",\n    \"KOZ-07\"\n  ],\n  \"existing\": [\n    {\n      \"ref\": \"CRM-91\",\n      \"session\": \"ANK-04\",\n      \"email\": \"alex@example.org\",\n      \"name\": \"Alex Huang\"\n    }\n  ],\n  \"incoming\": [\n    {\n      \"ref\": \"F-101\",\n      \"session\": \"ANK-04\",\n      \"email\": \"Maya@Example.org \",\n      \"name\": \"Maya Stone\"\n    },\n    {\n      \"ref\": \"F-102\",\n      \"session\": \" ank-04 \",\n      \"email\": \"maya@example.org\",\n      \"name\": \"Maya Stone\"\n    },\n    {\n      \"ref\": \"F-103\",\n      \"session\": \"TAK-06\",\n      \"email\": \"maya@example.org\",\n      \"name\": \"Maya Stone\"\n    },\n    {\n      \"ref\": \"F-104\",\n      \"session\": \"ANK-04\",\n      \"email\": \"alex@example.org\",\n      \"name\": \"Alex Huang\"\n    },\n    {\n      \"ref\": \"F-105\",\n      \"session\": \"KOZ-07\",\n      \"email\": \"\",\n      \"name\": \"Noah Park\"\n    },\n    {\n      \"ref\": \"F-106\",\n      \"session\": \"KOZ-07\",\n      \"email\": \"noah@example.org\",\n      \"name\": \"Noah Park\"\n    },\n    {\n      \"ref\": \"F-107\",\n      \"session\": \"TAK-06\",\n      \"email\": \"ada@example.org\",\n      \"name\": \"Ada Deniz\"\n    },\n    {\n      \"ref\": \"F-108\",\n      \"session\": \"TAK-06\",\n      \"email\": \" ADA@EXAMPLE.ORG \",\n      \"name\": \"Ada Deniz\"\n    },\n    {\n      \"ref\": \"F-109\",\n      \"session\": \"ANK-04\",\n      \"email\": \"riley@\",\n      \"name\": \"Riley Lake\"\n    },\n    {\n      \"ref\": \"F-110\",\n      \"session\": \"KOZ-07\",\n      \"email\": \"leo@example.org\",\n      \"name\": \"Leo Chen\"\n    },\n    {\n      \"ref\": \"F-111\",\n      \"session\": \"OTHER\",\n      \"email\": \"kim@example.org\",\n      \"name\": \"Kim River\"\n    },\n    {\n      \"ref\": \"F-112\",\n      \"session\": \"KOZ-07\",\n      \"email\": \"leo@example.org\",\n      \"name\": \"Leo Chen\"\n    }\n  ]\n};\nreturn [{json: batch}];"
+      },
+      "notes": "One item contains the allowed session IDs, an existing snapshot and incoming form submissions. The sample never connects to a customer account."
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973123",
+      "name": "Check each registration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        220
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function triage(batch) {\n  if (!batch || !Array.isArray(batch.sessions) || !Array.isArray(batch.existing) || !Array.isArray(batch.incoming)) {\n    throw new Error(\"Provide sessions, an existing snapshot and incoming registrations.\");\n  }\n  const text = value => String(value ?? \"\").trim();\n  const sessionId = value => text(value).toUpperCase();\n  const sessions = new Set(batch.sessions.map(sessionId).filter(Boolean));\n  if (!sessions.size) throw new Error(\"No session IDs supplied.\");\n  const index = new Map();\n  \n  // Keep the policy explicit. Do not strip plus tags or dots from mailboxes.\n  const clean = row => ({\n    ref: text(row.ref),\n    session: sessionId(row.session),\n    name: text(row.name).replace(/\\s+/gu, \" \"),\n    email: text(row.email).toLowerCase()\n  });\n  const key = row => JSON.stringify([row.session, row.email]);\n  const validate = row => {\n    if (!sessions.has(row.session)) return \"UNKNOWN_SESSION\";\n    if (!row.email) return \"MISSING_EMAIL\";\n    if (!/^[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+$/u.test(row.email)) return \"INVALID_EMAIL\";\n    if (!row.name) return \"MISSING_NAME\";\n    if ([row.name, row.email, row.session, row.ref].some(v => /^[=+@-]/u.test(v))) return \"UNSAFE_FIELD\";\n    return \"\";\n  };\n  for (const raw of batch.existing) {\n    const row = clean(raw);\n    if (!row.ref || validate(row) || index.has(key(row))) {\n      throw new Error(\"Resolve invalid or repeated keys in the existing snapshot before importing.\");\n    }\n    index.set(key(row), { ...row, source:\"EXISTING_RECORD\" });\n  }\n  return batch.incoming.map(raw => {\n    const row = clean(raw);\n    if (!row.ref) throw new Error(\"Each incoming row needs a reference.\");\n    const reason = validate(row);\n    if (reason) return { ...row, status:\"REVIEW\", reason, matched_ref:\"\" };\n    const hit = index.get(key(row));\n    if (hit) {\n      const conflict = hit.name.toLowerCase() !== row.name.toLowerCase();\n      return { ...row, status:conflict ? \"REVIEW\" : \"DUPLICATE\",\n        reason:conflict ? \"NAME_CONFLICT\" : hit.source, matched_ref:hit.ref };\n    }\n    index.set(key(row), { ...row, source:\"SAME_BATCH\" });\n    return { ...row, status:\"NEW\", reason:\"FIRST_VALID\", matched_ref:\"\" };\n  });\n}\n\n// Keep the report safe to open as a spreadsheet.\nfunction safe(v) {return /^[=+@-]/.test(v) ? \"\\u0027\"+v : v;}\nconst results = triage($input.first().json);\nreturn results.map(r => ({json:Object.fromEntries(Object.entries(r).map(([k,v])=>[k,safe(v)])), pairedItem:{item:0}}));"
+      },
+      "notes": "Key = session + trimmed, lowercased email. A rejected row does not reserve a place. Conflicting names go to manual review."
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973124",
+      "name": "New registration?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c89c017-57af-419c-b7df-000060973166",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "NEW",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973125",
+      "name": "Already registered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        990,
+        340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c89c017-57af-419c-b7df-000060973167",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "DUPLICATE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973126",
+      "name": "Ready to import",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1270,
+        70
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "ready.csv",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973127",
+      "name": "Duplicate log",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1270,
+        280
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "duplicates.csv",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973128",
+      "name": "Needs review",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1270,
+        490
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "review.csv",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973129",
+      "name": "How to run",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -90,
+        -60
+      ],
+      "parameters": {
+        "content": "## 01   /   Start here\nRun the workflow once. All names and emails are fictional.\n\nEdit **Registration batch** to try a different snapshot.",
+        "width": 475,
+        "height": 210,
+        "color": 5
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973130",
+      "name": "Rule",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        435,
+        -60
+      ],
+      "parameters": {
+        "content": "## 02   /   Match within a session\nA visitor may attend two dates. Keep one valid row for each date and email pair.\n\nThis demo checks a snapshot. It does not save to a CRM.",
+        "width": 638,
+        "height": 210,
+        "color": 7
+      }
+    },
+    {
+      "id": "8c89c017-57af-419c-b7df-000060973131",
+      "name": "Reports",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        -165
+      ],
+      "parameters": {
+        "content": "## 03   /   CSV reports\nOpen each output to download. The sample produces **5 new, 4 duplicates, 3 for review**.",
+        "width": 405,
+        "height": 155,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Registration batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registration batch": {
+      "main": [
+        [
+          {
+            "node": "Check each registration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check each registration": {
+      "main": [
+        [
+          {
+            "node": "New registration?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New registration?": {
+      "main": [
+        [
+          {
+            "node": "Ready to import",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already registered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already registered?": {
+      "main": [
+        [
+          {
+            "node": "Duplicate log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
