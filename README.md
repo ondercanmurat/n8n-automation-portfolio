@@ -1,6 +1,6 @@
 # n8n automation portfolio
 
-**Murat Can Önder** · Computer engineer
+**Murat Önder** · Computer engineer
 
 I build and test workflows for teams that need reliable data before it reaches their business systems. This portfolio includes importable n8n workflows, synthetic inputs, actual test outputs and the limits of each example.
 
