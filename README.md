@@ -4,6 +4,56 @@
 
 I build and test workflows for teams that need reliable data before it reaches their business systems. This portfolio includes importable n8n workflows, synthetic inputs, actual test outputs and the limits of each example.
 
+| Project | Tested scenario | Files |
+| --- | --- | --- |
+| **02 · Invoice intake** | Extract text from PDFs, check totals and identify conflicting records | [Workflow](invoice-intake.json) · [Excel audit](invoice-audit.xlsx) · [Tests](invoice-test.cjs) |
+| **01 · Event registration** | Keep valid bookings across events while catching repeats | [Workflow](event-registrations.json) · [Ready list](ready.csv) · [Tests](verify.cjs) |
+
+To explore either demo offline, select **Code → Download ZIP** and extract the folder. Open `invoice-demo.html` for invoices or `index.html` for event registrations. Both support English and Turkish.
+
+## 02 · Invoice intake from PDF attachments
+
+An accounts payable team receives a revised invoice for **£342**. The register already contains the same supplier and invoice number for **£300**. The workflow sends that £42 difference to a reviewer and keeps the original record intact.
+
+[Download the workflow](invoice-intake.json) · [View the Excel audit](invoice-audit.xlsx) · [Demo source](invoice-demo.html) · [Run the checks](invoice-test.cjs)
+
+![Invoice review with the revised invoice, amounts and the reason for the £42 difference](invoice-preview.png)
+
+### What the workflow did
+
+The sample inbox contains 10 fictional messages, including a signature image, a renamed attachment and one email with two PDFs. The workflow ignores the logo and traces every PDF to its message and attachment.
+
+| Test | Passed checks | Duplicates | Exceptions |
+| --- | ---: | ---: | ---: |
+| First pass in local n8n and n8n Cloud | 4 | 2 | 5 |
+| Same inbox after adding the four valid entries to a local test register | 0 | 6 | 5 |
+
+Each run starts from the supplied register. The workflow does not persist new records between runs. The replay in the demo shows a second, separately tested snapshot.
+
+- **Separate suppliers** — A US and a German supplier both use `INV-1048`. Both pass because their supplier IDs differ.
+- **Exact matches** — The workflow links one renamed PDF to the earlier attachment and another to the existing register.
+- **Five exceptions** — A changed amount, an incorrect total, an ambiguous date, an image-only PDF and an unreadable attachment each get a distinct reason.
+- **Excel** — Open **All decisions** for the full log. Three more nodes produce the ready, duplicate and review files when rows exist. Amounts are numeric and stay in their original currencies. Dates are ISO text. Uncertain fields stay blank.
+
+### Run the invoice example
+
+1. Open [invoice-intake.json](invoice-intake.json), download the raw file, then import it into a blank n8n workflow. Select **Execute workflow** using the manual trigger. Leave **Optional Gmail inbox** disabled.
+2. Inspect **Validate and match**, then open **All decisions** and download the workbook. No account credentials or API keys are needed for the sample.
+3. Open `invoice-demo.html` locally to inspect the PDF, extracted text, decision and audit download for each run. The viewer contains recorded outputs. It never connects to a mailbox.
+4. Run `node invoice-test.cjs` from the extracted repository. The test executes the Code nodes with the captured PDF text, checks the register replay, exercises conflicting records and verifies the embedded Excel download. Run the workflow itself to test the native PDF reader and Excel conversion.
+
+### Supported layouts and boundaries
+
+The parser recognizes specific English, German and Turkish labels on text-based invoices. It uses a configured supplier list, an invoice number and an explicit currency in USD, GBP, EUR or TRY. Amounts require two decimal places. The checks use integer minor units. The sample assumes net plus tax equals total. Unrecognized layouts, credit notes, extra adjustments and scans need separate handling.
+
+The ready queue indicates that the sample checks passed. It does not grant payment approval or verify a supplier's identity. The example never pays, sends, posts or edits an invoice.
+
+**Before a pilot** — Connect the disabled [Gmail trigger](https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.gmailtrigger/) to a dedicated test inbox only. The sample filter uses the label `invoice-pilot` and requires PDF attachments. Configure trusted vendor IDs, a current register and a protected destination for the files. Use transactional uniqueness checks at write time. Live Gmail delivery, OCR and accounting integrations are outside this test.
+
+Tested with the native [Extract From File](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.extractfromfile/) and [Convert to File](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.converttofile/) nodes in n8n 2.50.11 locally and 3.5.8 on n8n Cloud.
+
+**Türkçe** — `invoice-demo.html` dosyasını açıp **TR** seçeneğine tıkla. Bir faturayı seçerek kaynak belgeyi ve karar gerekçesini incele. **Güncel liste** ilk turdaki dört geçerli faturanın eklenmiş olduğu ikinci denemeyi gösterir. Canlı posta kutusu bağlı değildir. Taranmış belgeler OCR için ayrılır ve herhangi bir ödeme yapılmaz.
+
 ## 01 · Event registrations
 
 **One email. Two events.** Maya submits two forms for Ankara and one for Taksim. A simple email filter would remove a valid booking. This workflow keeps one registration per event, records which submission each duplicate matched, and separates unclear entries for review.
@@ -71,4 +121,3 @@ Run `node verify.cjs` with a recent Node.js version from the extracted directory
 Aynı kişi iki ayrı fuara kaydolduğunda iki başvuruyu da koruyan bir n8n örneği. Aynı fuar için yinelenen form, eşleştiği kayıt numarasıyla ayrı rapora gider. Eksik ve tutarsız başvurular incelemeye ayrılır.
 
 **Code → Download ZIP** ile dosyaları indirip klasöre çıkar. `index.html` dosyasını aç ve **TR** seçeneğine tıkla. **Maya’nın üç başvurusunu gör** ile örneği inceleyebilir, **Aynı listeyi tekrar işle** ile güncellenmiş kayıt listesindeki sonucu görebilirsin. Gerçek müşteri verisi veya canlı CRM bağlantısı yoktur.
-
