@@ -1,0 +1,135 @@
+{
+  "name": "Product video | Approval and budget preview",
+  "id": "VideoBudgetCheck",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "01c697d2-4a42-411f-b605-eae65bdea051",
+      "name": "Run preview",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "01c697d2-4a42-411f-b605-eae65bdea052",
+      "name": "Sample catalog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Fictional cents and reserved asset URLs for an offline preview.\nconst clip = {\n  sku: 'MUG-07', revision: 'v1', image: 'https://catalog.example/mug.png',\n  shot: 'Slow camera push toward the blue ceramic mug. Keep the glaze and handle unchanged.',\n  seconds: 6, approved: true\n};\nconst idea = (sku, name) => ({\n  ...clip, sku, image: 'https://catalog.example/' + name + '.png',\n  shot: 'Soft side light on the ' + name + '. Keep the original shape, label and colors.'\n});\nreturn [{ json: {\n  budgetCents: 250, centsPerSecond: 25,\n  previous: [{...idea('LAMP-19', 'lamp'), jobId: 'sample-042'}],\n  requests: [\n    clip, {...clip}, idea('LAMP-19','lamp'),\n    {...idea('VASE-01','vase'), image: ''},\n    {...idea('CLOCK-02','clock'), approved: false},\n    idea('BAG-15','bag')\n  ]\n} }];"
+      }
+    },
+    {
+      "id": "01c697d2-4a42-411f-b605-eae65bdea053",
+      "name": "Check approval and budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Preflight only. Never calls a provider or reserves actual funds.\nconst { budgetCents, centsPerSecond, previous, requests } = $input.first().json;\nif (!Number.isSafeInteger(budgetCents) || budgetCents < 0 ||\n    !Number.isSafeInteger(centsPerSecond) || centsPerSecond <= 0 ||\n    !Array.isArray(previous) || !Array.isArray(requests)) {\n  throw new Error('Invalid batch settings');\n}\nconst token = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value);\nconst keyOf = row => row && token(row.sku) && token(row.revision)\n  ? row.sku + ':' + row.revision : null;\nconst fingerprint = row => JSON.stringify([row.image, row.shot, row.seconds, row.approved]);\nconst valid = row => keyOf(row) && typeof row.image === 'string' &&\n  /^https:\\/\\/[A-Za-z0-9.-]+\\/[^\\s]+$/.test(row.image) &&\n  typeof row.shot === 'string' && row.shot.trim().length > 0 &&\n  Number.isInteger(row.seconds) && row.seconds >= 1 && row.seconds <= 30 &&\n  Number.isSafeInteger(row.seconds * centsPerSecond);\nconst prior = new Map();\nfor (const row of previous) {\n  const key = keyOf(row);\n  if (!valid(row) || row.approved !== true || !token(row.jobId) || prior.has(key))\n    throw new Error('Invalid history');\n  prior.set(key, row);\n}\n// Validate all versions before planning any spend, even when a conflict appears last.\nconst signatures = new Map();\nconst conflicts = new Set();\nfor (const row of requests) {\n  const key = keyOf(row);\n  if (!key) continue;\n  const sig = fingerprint(row);\n  if (signatures.has(key) && signatures.get(key) !== sig) conflicts.add(key);\n  signatures.set(key, sig);\n}\nconst planned = new Set();\nlet remaining = budgetCents;\nconst decisions = requests.map((row, index) => {\n  const key = keyOf(row);\n  const result = (status, reason, extra = {}) => ({\n    line: index + 1, key, status, reason, plannedCents: 0, ...extra\n  });\n  if (!key) return result('hold', 'invalid-key');\n  if (conflicts.has(key)) return result('hold', 'conflicting-revision');\n  if (!valid(row)) return result('hold', 'invalid-brief');\n  if (row.approved !== true) return result('hold', 'approval-required');\n  if (prior.has(key)) {\n    const old = prior.get(key);\n    if (fingerprint(old) !== fingerprint(row)) return result('hold', 'revision-changed');\n    return result('skip', 'existing-job', { jobId: old.jobId });\n  }\n  if (planned.has(key)) return result('skip', 'duplicate');\n  const cost = row.seconds * centsPerSecond;\n  if (cost > remaining) return result('hold', 'over-budget', { requiredCents: cost });\n  remaining -= cost;\n  planned.add(key);\n  return result('ready', 'approved', {\n    plannedCents: cost,\n    preview: { requestKey: key, image: row.image, prompt: row.shot.trim(), durationSeconds: row.seconds }\n  });\n});\nreturn [{ json: { budgetCents, plannedCents: budgetCents - remaining,\n  remainingCents: remaining, decisions } }];"
+      }
+    },
+    {
+      "id": "01c697d2-4a42-411f-b605-eae65bdea054",
+      "name": "Video request previews",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        790,
+        85
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.first().json.decisions.filter(item => item.status === 'ready').map(json => ({json}));"
+      }
+    },
+    {
+      "id": "01c697d2-4a42-411f-b605-eae65bdea055",
+      "name": "Skipped and held rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        790,
+        315
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.first().json.decisions.filter(item => item.status !== 'ready').map(json => ({json}));"
+      }
+    },
+    {
+      "id": "01c697d2-4a42-411f-b605-eae65bdea056",
+      "name": "Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -50,
+        -158
+      ],
+      "parameters": {
+        "width": 725,
+        "height": 225,
+        "color": 5,
+        "content": "## Product video · check before paying for a render\n\nRun this sample, then open **Check approval and budget**. Six rows produce just one request preview. Try raising the sample budget from 250 to 300 cents.\n\nFictional data and illustrative pricing. No network calls, video generation or publishing."
+      }
+    }
+  ],
+  "connections": {
+    "Run preview": {
+      "main": [
+        [
+          {
+            "node": "Sample catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample catalog": {
+      "main": [
+        [
+          {
+            "node": "Check approval and budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check approval and budget": {
+      "main": [
+        [
+          {
+            "node": "Video request previews",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Skipped and held rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "tags": []
+}

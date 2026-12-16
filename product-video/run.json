@@ -1,0 +1,88 @@
+{
+  "engine": "n8n 2.50.11",
+  "status": "success",
+  "steps": [
+    {
+      "name": "Run preview",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "name": "Sample catalog",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "name": "Check approval and budget",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "name": "Video request previews",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "name": "Skipped and held rows",
+      "status": "success",
+      "items": 5
+    }
+  ],
+  "result": {
+    "budgetCents": 250,
+    "plannedCents": 150,
+    "remainingCents": 100,
+    "decisions": [
+      {
+        "line": 1,
+        "key": "MUG-07:v1",
+        "status": "ready",
+        "reason": "approved",
+        "plannedCents": 150,
+        "preview": {
+          "requestKey": "MUG-07:v1",
+          "image": "https://catalog.example/mug.png",
+          "prompt": "Slow camera push toward the blue ceramic mug. Keep the glaze and handle unchanged.",
+          "durationSeconds": 6
+        }
+      },
+      {
+        "line": 2,
+        "key": "MUG-07:v1",
+        "status": "skip",
+        "reason": "duplicate",
+        "plannedCents": 0
+      },
+      {
+        "line": 3,
+        "key": "LAMP-19:v1",
+        "status": "skip",
+        "reason": "existing-job",
+        "plannedCents": 0,
+        "jobId": "sample-042"
+      },
+      {
+        "line": 4,
+        "key": "VASE-01:v1",
+        "status": "hold",
+        "reason": "invalid-brief",
+        "plannedCents": 0
+      },
+      {
+        "line": 5,
+        "key": "CLOCK-02:v1",
+        "status": "hold",
+        "reason": "approval-required",
+        "plannedCents": 0
+      },
+      {
+        "line": 6,
+        "key": "BAG-15:v1",
+        "status": "hold",
+        "reason": "over-budget",
+        "plannedCents": 0,
+        "requiredCents": 150
+      }
+    ]
+  }
+}
