@@ -1,0 +1,433 @@
+{
+  "runtime": "n8n 2.50.11",
+  "mode": "Local webhook test",
+  "start": "2026-12-15T08:28:04.358Z",
+  "duration": 42500,
+  "events": [
+    {
+      "ms": 1656,
+      "kind": "input",
+      "id": "ATL-1042",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1042",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 1723,
+      "kind": "claim",
+      "id": "ATL-1042",
+      "run": "12",
+      "action": "new",
+      "original": "12"
+    },
+    {
+      "ms": 3456,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "12",
+      "dest": "row",
+      "code": 200,
+      "body": {
+        "callId": "ATL-1042",
+        "time": "09:14 ET",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "area": "Decatur",
+        "service": "AC repair",
+        "priority": "High",
+        "summary": "AC stopped cooling.",
+        "next": "Call back before noon."
+      }
+    },
+    {
+      "ms": 4351,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "12",
+      "dest": "email",
+      "code": 200,
+      "body": {
+        "subject": "Urgent | AC repair in Decatur",
+        "body": "Maya R. in Decatur. AC stopped cooling.\nCall +14045550142. Call back before noon.\nReference ATL-1042"
+      }
+    },
+    {
+      "ms": 5245,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "12",
+      "dest": "sms",
+      "code": 200,
+      "body": {
+        "text": "Urgent | AC repair in Decatur. Maya R. / +14045550142 / AC stopped cooling. Call back before noon."
+      }
+    },
+    {
+      "ms": 6133,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "12",
+      "dest": "agency",
+      "code": 200,
+      "body": {
+        "event": "call.completed",
+        "id": "ATL-1042",
+        "location": "ATL",
+        "service": "AC repair",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "area": "Decatur",
+        "time": "09:14 ET",
+        "priority": "High",
+        "summary": "AC stopped cooling.",
+        "next": "Call back before noon."
+      }
+    },
+    {
+      "ms": 6149,
+      "kind": "receipt",
+      "id": "ATL-1042",
+      "run": "12",
+      "key": "ATL/ATL-1042",
+      "action": "sent",
+      "confirmations": [
+        "row",
+        "email",
+        "sms",
+        "agency"
+      ]
+    },
+    {
+      "ms": 14663,
+      "kind": "input",
+      "id": "ATL-1042",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1042",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 14690,
+      "kind": "claim",
+      "id": "ATL-1042",
+      "run": "13",
+      "action": "duplicate",
+      "original": "12"
+    },
+    {
+      "ms": 15542,
+      "kind": "receipt",
+      "id": "ATL-1042",
+      "run": "13",
+      "key": "ATL/ATL-1042",
+      "action": "duplicate",
+      "original": "12"
+    },
+    {
+      "ms": 22057,
+      "kind": "input",
+      "id": "ATL-1043",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1043",
+        "contact": "Noah K.",
+        "callbackNumber": "+14045550143",
+        "service": "Furnace tune-up",
+        "area": "Midtown",
+        "summary": "Annual service requested.",
+        "priority": "Routine",
+        "next": "Confirm a Friday visit.",
+        "time": "09:18 ET"
+      }
+    },
+    {
+      "ms": 22089,
+      "kind": "claim",
+      "id": "ATL-1043",
+      "run": "14",
+      "action": "new",
+      "original": "14"
+    },
+    {
+      "ms": 23817,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "14",
+      "dest": "row",
+      "code": 200,
+      "body": {
+        "callId": "ATL-1043",
+        "time": "09:18 ET",
+        "contact": "Noah K.",
+        "callbackNumber": "+14045550143",
+        "area": "Midtown",
+        "service": "Furnace tune-up",
+        "priority": "Routine",
+        "summary": "Annual service requested.",
+        "next": "Confirm a Friday visit."
+      }
+    },
+    {
+      "ms": 24713,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "14",
+      "dest": "email",
+      "code": 200,
+      "body": {
+        "subject": "Routine | Furnace tune-up in Midtown",
+        "body": "Noah K. in Midtown. Annual service requested.\nCall +14045550143. Confirm a Friday visit.\nReference ATL-1043"
+      }
+    },
+    {
+      "ms": 25602,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "14",
+      "dest": "sms",
+      "code": 200,
+      "body": {
+        "text": "Routine | Furnace tune-up in Midtown. Noah K. / +14045550143 / Annual service requested. Confirm a Friday visit."
+      }
+    },
+    {
+      "ms": 26500,
+      "kind": "failed",
+      "id": "ATL-1043",
+      "run": "14",
+      "dest": "agency",
+      "code": 503
+    },
+    {
+      "ms": 30405,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "14",
+      "dest": "agency",
+      "code": 200,
+      "body": {
+        "event": "call.completed",
+        "id": "ATL-1043",
+        "location": "ATL",
+        "service": "Furnace tune-up",
+        "contact": "Noah K.",
+        "callbackNumber": "+14045550143",
+        "area": "Midtown",
+        "time": "09:18 ET",
+        "priority": "Routine",
+        "summary": "Annual service requested.",
+        "next": "Confirm a Friday visit."
+      }
+    },
+    {
+      "ms": 30416,
+      "kind": "receipt",
+      "id": "ATL-1043",
+      "run": "14",
+      "key": "ATL/ATL-1043",
+      "action": "sent",
+      "confirmations": [
+        "row",
+        "email",
+        "sms",
+        "agency"
+      ]
+    }
+  ],
+  "executions": [
+    {
+      "run": "12",
+      "mode": "webhook",
+      "status": "success",
+      "steps": [
+        {
+          "name": "Call received",
+          "status": "success",
+          "start": 1707,
+          "duration": 0
+        },
+        {
+          "name": "Build summary",
+          "status": "success",
+          "start": 1708,
+          "duration": 4
+        },
+        {
+          "name": "Valid call?",
+          "status": "success",
+          "start": 1712,
+          "duration": 1
+        },
+        {
+          "name": "Reserve call ID",
+          "status": "success",
+          "start": 1713,
+          "duration": 846
+        },
+        {
+          "name": "Needs delivery?",
+          "status": "success",
+          "start": 2559,
+          "duration": 1
+        },
+        {
+          "name": "Save row",
+          "status": "success",
+          "start": 2560,
+          "duration": 898
+        },
+        {
+          "name": "Owner email",
+          "status": "success",
+          "start": 3459,
+          "duration": 895
+        },
+        {
+          "name": "Owner SMS",
+          "status": "success",
+          "start": 4354,
+          "duration": 894
+        },
+        {
+          "name": "Agency webhook",
+          "status": "success",
+          "start": 5248,
+          "duration": 888
+        },
+        {
+          "name": "Delivery receipt",
+          "status": "success",
+          "start": 6136,
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "run": "13",
+      "mode": "webhook",
+      "status": "success",
+      "steps": [
+        {
+          "name": "Call received",
+          "status": "success",
+          "start": 14679,
+          "duration": 0
+        },
+        {
+          "name": "Build summary",
+          "status": "success",
+          "start": 14679,
+          "duration": 4
+        },
+        {
+          "name": "Valid call?",
+          "status": "success",
+          "start": 14683,
+          "duration": 1
+        },
+        {
+          "name": "Reserve call ID",
+          "status": "success",
+          "start": 14684,
+          "duration": 846
+        },
+        {
+          "name": "Needs delivery?",
+          "status": "success",
+          "start": 15531,
+          "duration": 0
+        },
+        {
+          "name": "Stop repeat or conflict",
+          "status": "success",
+          "start": 15531,
+          "duration": 4
+        }
+      ]
+    },
+    {
+      "run": "14",
+      "mode": "webhook",
+      "status": "success",
+      "steps": [
+        {
+          "name": "Call received",
+          "status": "success",
+          "start": 22075,
+          "duration": 0
+        },
+        {
+          "name": "Build summary",
+          "status": "success",
+          "start": 22075,
+          "duration": 7
+        },
+        {
+          "name": "Valid call?",
+          "status": "success",
+          "start": 22082,
+          "duration": 1
+        },
+        {
+          "name": "Reserve call ID",
+          "status": "success",
+          "start": 22083,
+          "duration": 842
+        },
+        {
+          "name": "Needs delivery?",
+          "status": "success",
+          "start": 22925,
+          "duration": 0
+        },
+        {
+          "name": "Save row",
+          "status": "success",
+          "start": 22925,
+          "duration": 894
+        },
+        {
+          "name": "Owner email",
+          "status": "success",
+          "start": 23819,
+          "duration": 897
+        },
+        {
+          "name": "Owner SMS",
+          "status": "success",
+          "start": 24716,
+          "duration": 888
+        },
+        {
+          "name": "Agency webhook",
+          "status": "success",
+          "start": 25604,
+          "duration": 4804
+        },
+        {
+          "name": "Delivery receipt",
+          "status": "success",
+          "start": 30408,
+          "duration": 4
+        }
+      ]
+    }
+  ]
+}

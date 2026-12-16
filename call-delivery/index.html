@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service desk · n8n execution replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px 0 36px;background:#e5edf0;color:#102739;font:16px/1.5 "Segoe UI",Arial,sans-serif}main{width:96vw;max-width:1380px;margin:auto}canvas{display:block;width:100%;max-height:74vh;object-fit:contain;border-radius:8px}nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}button{border:1px solid #abc0cc;border-radius:8px;cursor:pointer;background:white;font:600 15px "Segoe UI",Arial;padding:9px 15px;color:#163b4d}#play{background:#006653;color:white;min-width:90px}button:hover,button:focus-visible{outline:2px solid #27be9b}input{flex:1;min-width:145px;accent-color:#006653}details{background:white;padding:17px;border-radius:12px;margin-top:10px}summary{cursor:pointer;font-weight:600}p{color:#435f6a;font-size:14px;margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}strong{color:#112d3c}
+</style></head><body><main>
+<canvas width="1600" height="900" aria-label="Replay of three n8n webhook executions showing new, duplicate and retried calls"></canvas>
+<nav><button id="play">Play</button><input type="range" aria-label="Playback position" min="0" max="42500" step="1" value="0"><button data-t="0">New call</button><button data-t="9200">Owner alert</button><button data-t="17000">Duplicate</button><button data-t="28000">Retry</button><button data-t="38000">Results</button></nav>
+<p><strong>Recorded locally, 15 December 2026.</strong> Watch three n8n runs with fictional callers. The test services delay replies so you can follow each step. Select <strong>Owner alert</strong> to read the sample text or <strong>Results</strong> to compare deliveries. This offline replay makes no external requests.</p>
+<details><summary>View execution steps and timings</summary><pre id="nodes"></pre></details>
+<details><summary>View sample requests and responses</summary><pre id="logs"></pre></details>
+</main><script>
+function draw(ctx,R,ms){
+const C=ctx,t=ms/1000,W=1600,H=900;
+const navy='#102739',ink='#132e3d',gray='#516b78',paper='#f2f6f7',line='#d5e1e5',mint='#5fe8be',forest='#006653',green='#09816a',soft='#e0f7ee',coral='#ff7158',amber='#a94314',amberP='#ffebdb',white='#ffffff',violet='#545ab9',lav='#ededff';
+function rect(x,y,w,h,r,b,bd='',bw=1){
+ C.beginPath();C.roundRect(x,y,w,h,r);C.fillStyle=b;C.fill();if(bd){C.lineWidth=bw;C.strokeStyle=bd;C.stroke()}}
+function seg(pts,color=ink,sw=2){C.beginPath();C.lineJoin='round';C.lineCap='round';pts.forEach(([x,y],i)=>i?C.lineTo(x,y):C.moveTo(x,y));C.strokeStyle=color;C.lineWidth=sw;C.stroke()}
+function dot(x,y,r,c){C.beginPath();C.arc(x,y,r,0,Math.PI*2);C.fillStyle=c;C.fill()}
+function ring(x,y,r,c,w=2.4){C.beginPath();C.arc(x,y,r,0,Math.PI*2);C.lineWidth=w;C.strokeStyle=c;C.stroke()}
+function txt(s,x,y,sz=24,col=ink,bold=500,align='left',max=1500,mono=false){
+ const family=mono?'Consolas, monospace':'"Segoe UI", Arial, sans-serif';
+ C.font=bold+' '+sz+'px '+family;C.textAlign=align;C.fillStyle=col;C.textBaseline='middle';
+ const real=C.measureText(String(s)).width;
+ if(real>max)C.font=bold+' '+Math.max(12,sz*max/real)+'px '+family;
+ C.fillText(String(s),x,y);return Math.min(max,real);
+}
+function tag(s,x,y,w,b=soft,col=forest,size=18){rect(x,y-17,w,34,17,b);txt(s,x+w/2,y-1,size,col,700,'center',w-17)}
+function tick(x,y,c=green,scale=1){seg([[x-6*scale,y],[x-scale,y+5*scale],[x+8*scale,y-6*scale]],c,2.6*scale)}
+function symbol(id,x,y,c){
+ C.save();C.translate(x,y);let s=(...pts)=>seg(pts,c,2.5);
+ if(id===0){[7,16,28,18,10,20,6].forEach((v,k)=>seg([[(k-3)*5,-v/2],[(k-3)*5,v/2]],c,3))}
+ if(id===1){rect(-12,-14,24,29,3,'transparent',c,2.4);s([-6,-6],[6,-6]);s([-6,0],[5,0]);s([-6,6],[1,6])}
+ if(id===2){s([0,-15],[13,-10],[12,1],[7,10],[0,15],[-7,10],[-12,1],[-13,-10],[0,-15]);tick(0,-1,c,.9)}
+ if(id===3){rect(-15,-12,30,24,3,'transparent',c,2.5);s([-14,-4],[14,-4]);s([-14,4],[14,4]);s([-4,-4],[-4,11])}
+ if(id===4){rect(-16,-11,32,22,3,'transparent',c,2.4);s([-15,-9],[0,2],[15,-9])}
+ if(id===5){s([-13,-12],[13,-12],[15,-9],[15,6],[12,9],[-4,9],[-12,15],[-12,9],[-15,6],[-15,-9],[-13,-12]);[-7,0,7].forEach(a=>dot(a,-2,1.7,c))}
+ if(id===6){ring(-10,7,5,c);ring(10,7,5,c);ring(0,-10,5,c);s([-5,7],[5,7]);s([-8,2],[-3,-6]);s([3,-6],[8,2])}
+ C.restore()
+}
+const seq=R.events.filter(e=>e.ms<=ms),inputs=seq.filter(e=>e.kind==='input'),cur=inputs.length-1;
+const input=inputs.at(-1),all=R.events.filter(e=>e.kind==='input'),a=input?.call||all[0].call;
+const exec=R.executions[cur],steps=exec?.steps||[],sub=input?seq.filter(e=>e.ms>=input.ms):[],write=seq.filter(e=>e.kind==='write'),last=kind=>sub.find(e=>e.kind===kind);
+const claim=last('claim'),receipt=last('receipt'),fail=last('failed'),duplicate=claim?.action==='duplicate',waiting=fail&&!receipt;
+const recap=t>=36.7,part=recap?3:t>=19.3?2:t>=13.36?1:0;
+const count=k=>write.filter(e=>e.dest===k).length;
+const act=exec&&steps[0].start<=ms,job=act?exec.run:'–';
+const scenario=['01    /    NEW CALL','02    /    DUPLICATE TEST','03    /    RETRY TEST','RESULTS    /    THREE EXECUTIONS'][part];
+const title=[receipt?'One call, four confirmations.':'From call to owner update.',duplicate?'Repeat stopped before delivery.':'What if the same call arrives twice?',receipt&&cur===2?'Webhook recovered. No extra alerts.':waiting?'Agency offline. Retrying only that step.':'A second call tests the retry path.','Two unique calls. No duplicate alerts.'][part];
+C.save();C.fillStyle=paper;C.fillRect(0,0,W,H);
+rect(0,0,W,92,0,navy);
+symbol(0,88,46,mint);txt('Service desk',125,45,25,white,700,'left',151);seg([[285,27],[285,66]],'#405667',1.7);
+txt('Call summaries',313,45,26,'#d7e4e9',500);
+dot(988,46,5,mint);txt('n8n   /   Local test',1004,45,21,white,600);
+rect(1218,25,312,42,10,'#233f50');txt('Simulated destinations',1374,45,20,'#cfe4ea',600,'center');
+txt(scenario,70,129,19,green,700,'left',780,true);
+txt(title,67,182,47,ink,700,'left',1130);
+if(!recap){
+ const prep=part>cur&&part<=2;
+ const state=prep?'READY':waiting?'RETRYING':receipt?(duplicate?'SKIPPED':'SUCCESS'):'RUNNING';
+ const color=prep?gray:waiting?amber:duplicate?violet:green;
+ txt(prep?'Webhook test':'Execution #'+job,1529,131,22,gray,600,'right',310,true);
+ tag(state,1376,180,154,prep?'#e1e9ed':waiting?amberP:duplicate?lav:soft,color,18);
+}else{txt('3 of 3 successful',1530,167,25,forest,700,'right')}
+const stageNames=['Call received','Build summary','Check call ID','Save row','Owner email','Owner SMS','Agency webhook'];
+const keys=['Call received','Build summary','Reserve call ID','Save row','Owner email','Owner SMS','Agency webhook'];
+for(let i=0;i<7;i++){
+ const x=70+213*i,y=231,w=182,h=155,cx=x+w/2;
+ const step=part>cur&&!recap?null:steps.find(e=>e.name===keys[i]);
+ const done=step&&ms>=step.start+step.duration;
+ const hot=step&&ms>=step.start&&!done;
+ const stopped=part===cur&&duplicate&&i===2,muted=part===cur&&duplicate&&i>2;
+ const bad=i===6&&waiting;
+ const c=bad?amber:stopped?violet:hot?green:done?forest:gray;
+ if(i>0){
+   const lineC=done||hot?green:muted?'#c4cfd5':'#9bb2be';
+   seg([[x-30,y+74],[x-7,y+74]],lineC,2.5);seg([[x-13,y+68],[x-7,y+74],[x-13,y+80]],lineC,2.5);
+   if(hot)dot(x-30+(t*34%23),y+74,4,green)
+ }
+ if(hot&&!stopped)rect(x-4,y-4,w+8,h+8,20,bad?'#ffd5b2':'#a1efd9');
+ rect(x,y,w,h,16,muted?'#ebf0f3':white,bad?'#ec9656':stopped?'#9f9beb':hot?green:done?'#a1d5c6':line,hot?2.5:1.4);
+ rect(cx-25,y+13,50,47,14,bad?amberP:stopped?lav:hot||done?soft:'#e3ebf0');
+ symbol(i,cx,y+36,c);
+ txt(stageNames[i],cx,y+83,21,muted?gray:ink,700,'center',w-12);
+ const tagText=bad?'503 • retry':stopped?'Repeat ID':muted?'Skipped':hot?'Running':done?i===6&&fail?'200 • retry OK':i===2?'New ID':i<3?'Done':'200 OK':'Waiting';
+ if(hot&&!stopped)dot(cx-50,y+123,4+1.1*Math.sin(t*8),c);
+ if(done&&!stopped&&!bad&&!fail)tick(cx-48,y+124,c,.85);
+ txt(tagText,cx+((hot||done)&&!bad&&!stopped&&!fail?8:0),y+123,18,c,600,'center',151);
+}
+
+const panelY=412,ph=306;
+function pane(x,w){rect(x,panelY,w,ph,18,white,line,1.5)}
+function rule(x,y,w){seg([[x,y],[x+w,y]],line,1.3)}
+if(!recap){
+ pane(70,588);pane(680,850);
+ const caller=part===2&&cur!==2?all[2].call:a;
+ const label=part===2&&cur<2?'NEXT SAMPLE CALL':duplicate?'REPLAYED INPUT':'SAMPLE CALL';
+ txt(label,97,448,18,gray,700,'left',320,true);txt(caller.callId,630,448,20,gray,700,'right',212,true);
+ rule(96,474,536);
+ dot(131,530,31,caller.priority==='High'?amberP:lav);txt(caller.contact[0],131,528,28,caller.priority==='High'?amber:violet,700,'center');
+ txt(caller.contact+'  /  '+caller.area,181,514,26,ink,700,'left',425);
+ txt(caller.time+'   /   '+caller.service,181,551,20,gray,500);
+ txt(caller.summary,97,603,28,ink,600,'left',523);
+ rect(96,643,534,50,10,'#edf4f5');txt('Next',110,667,19,green,700);txt(caller.next,177,667,22,ink,600,'left',433);
+ const h=part===2&&cur<2?'First call totals':duplicate?'No additional writes':waiting?'Agency retry in progress':receipt&&fail?'Retry confirmed':'Delivery log';
+ txt(h,709,449,25,ink,700);
+ const total=write.length;
+ tag(total+' confirmed',1325,449,177,waiting?amberP:soft,waiting?amber:forest,18);
+ rule(708,474,794);
+ const names=['Log rows','Emails','SMS texts','Webhooks'];
+ const labels=['row','email','sms','agency'];
+ const peek=part===0&&receipt&&t>7.15&&t<13.35;
+ if(peek){
+  const email=write.find(e=>e.dest==='email').body;
+  const sms=write.find(e=>e.dest==='sms').body;
+  symbol(4,734,519,green);txt('Owner email',768,501,18,gray,600);
+  txt(email.subject,768,535,24,ink,600,'left',707);
+  rule(710,565,792);
+  symbol(5,734,610,green);txt('Owner SMS',768,596,18,gray,600);
+  const parts=sms.text.split(' / ');
+  txt(parts[0]+' / '+parts[1],768,632,23,ink,600,'left',704);
+  txt(parts.slice(2).join(' / '),768,666,23,ink,500,'left',706);
+ }else if(fail&&cur===2&&t<32.55){
+  const good=sub.find(e=>e.kind==='write'&&e.dest==='agency');
+  rect(710,494,793,55,10,amberP);txt('Attempt 1',730,521,22,amber,600);
+  txt('503   Service unavailable',1484,521,21,amber,600,'right',567,true);
+  rect(710,562,793,55,10,good?soft:'#f0f4f6');txt('Attempt 2',730,589,22,good?forest:gray,600);
+  txt(good?'200   OK':ms-fail.ms<3000?'n8n retry in '+((3000-ms+fail.ms)/1000).toFixed(1)+' s':'Awaiting response',1484,589,22,good?forest:gray,600,'right',560,true);
+  txt('This call',712,665,20,gray,600);
+  txt('1 row      1 email      1 SMS      '+(good?'1':'0')+' webhook',1500,665,22,ink,600,'right',630);
+ }else{
+  labels.forEach((k,i)=>{
+   const x=709+201*i;
+   const n=count(k),fresh=sub.some(e=>e.kind==='write'&&e.dest===k);
+   const lastWrite=write.filter(e=>e.dest===k).at(-1);let pulse=lastWrite?Math.max(0,1-(ms-lastWrite.ms)/900):0;
+   rect(x,495,185,118,13,fresh?soft:'#f0f4f6');
+   if(fresh)tick(x+152,524,forest,1.12);
+   txt(n,x+17,535,39+pulse*4,fresh?forest:ink,700);txt(names[i],x+17,586,21,gray,600,'left',154);
+  });
+  let message=duplicate?'Matched execution #'+claim.original+'   /   '+a.callId+' already processed':!act?'Waiting for the first webhook':receipt?fail?'All four outputs confirmed for '+a.callId:'All four outputs confirmed for '+a.callId:'Writing only once per call ID and destination';
+  if(part===2&&cur<2)message='Upcoming test   /   Agency endpoint returns HTTP 503';
+  rect(709,638,789,54,10,duplicate&&part!==2?lav:'#f2f6f7');
+  txt(message,731,664,21,duplicate&&part!==2?violet:gray,600,'left',748)
+ }
+}else{
+ pane(70,1460);
+ ['n8n run','Call ID','Outcome','Rows','Emails','SMS','Webhooks'].forEach((n,i)=>txt(n,[104,300,551,956,1107,1250,1411][i],448,21,gray,600,i>2?'center':'left'));
+ rule(96,478,1407);
+ R.executions.forEach((e,k)=>{
+  let y=518+71*k;const result=seq.find(v=>v.run===e.run&&v.kind==='receipt');
+  let repeat=result.action==='duplicate';
+  if(repeat)rect(89,y-30,1420,60,10,'#f4f4ff');
+  txt('#'+e.run,104,y,25,ink,700,'left',165,true);txt(result.id,300,y,23,ink,600,'left',208,true);
+  txt(repeat?'Duplicate stopped':seq.find(v=>v.run===e.run&&v.kind==='failed')?'Delivered after retry':'Delivered',551,y,23,repeat?violet:forest,700,'left',336);
+  ['row','email','sms','agency'].forEach((dest,i)=>{
+   let count=write.filter(v=>v.run===e.run&&v.dest===dest).length;
+   txt(count,[956,1107,1250,1411][i],y,26,count?forest:gray,700,'center')
+  })
+ });
+}
+txt('Murat Önder',70,750,20,ink,600);
+txt('n8n '+R.runtime.split(' ')[1]+'   /   Recorded webhook runs   /   Sample data',800,750,18,gray,500,'center',865,true);
+txt('00:'+String(Math.floor(t)).padStart(2,'0')+'  /  00:43',1530,750,19,gray,500,'right',230,true);
+rect(0,783,1600,117,0,navy);rect(0,779,1600,5,0,'#cfdee3');rect(0,779,Math.max(1,W*ms/R.duration),5,0,green);
+const item=R.subtitles.find(s=>ms>=s[0]&&ms<s[1]);
+if(item){const lines=item[2].split('\n');lines.forEach((l,i)=>txt(l,800,840+(i-(lines.length-1)/2)*40,30,white,600,'center',1470))}
+else for(let k=0;k<3;k++)dot(780+k*20,840,3.5,'#597484');
+C.restore();
+}
+const R={"runtime":"n8n 2.50.11","mode":"Local webhook test","start":"2026-12-15T08:28:04.358Z","duration":42500,"events":[{"ms":1656,"kind":"input","id":"ATL-1042","call":{"site":"ATL","callId":"ATL-1042","contact":"Maya R.","callbackNumber":"+14045550142","service":"AC repair","area":"Decatur","summary":"AC stopped cooling.","priority":"High","next":"Call back before noon.","time":"09:14 ET"}},{"ms":1723,"kind":"claim","id":"ATL-1042","run":"12","action":"new","original":"12"},{"ms":3456,"kind":"write","id":"ATL-1042","run":"12","dest":"row","code":200,"body":{"callId":"ATL-1042","time":"09:14 ET","contact":"Maya R.","callbackNumber":"+14045550142","area":"Decatur","service":"AC repair","priority":"High","summary":"AC stopped cooling.","next":"Call back before noon."}},{"ms":4351,"kind":"write","id":"ATL-1042","run":"12","dest":"email","code":200,"body":{"subject":"Urgent | AC repair in Decatur","body":"Maya R. in Decatur. AC stopped cooling.\nCall +14045550142. Call back before noon.\nReference ATL-1042"}},{"ms":5245,"kind":"write","id":"ATL-1042","run":"12","dest":"sms","code":200,"body":{"text":"Urgent | AC repair in Decatur. Maya R. / +14045550142 / AC stopped cooling. Call back before noon."}},{"ms":6133,"kind":"write","id":"ATL-1042","run":"12","dest":"agency","code":200,"body":{"event":"call.completed","id":"ATL-1042","location":"ATL","service":"AC repair","contact":"Maya R.","callbackNumber":"+14045550142","area":"Decatur","time":"09:14 ET","priority":"High","summary":"AC stopped cooling.","next":"Call back before noon."}},{"ms":6149,"kind":"receipt","id":"ATL-1042","run":"12","key":"ATL/ATL-1042","action":"sent","confirmations":["row","email","sms","agency"]},{"ms":14663,"kind":"input","id":"ATL-1042","call":{"site":"ATL","callId":"ATL-1042","contact":"Maya R.","callbackNumber":"+14045550142","service":"AC repair","area":"Decatur","summary":"AC stopped cooling.","priority":"High","next":"Call back before noon.","time":"09:14 ET"}},{"ms":14690,"kind":"claim","id":"ATL-1042","run":"13","action":"duplicate","original":"12"},{"ms":15542,"kind":"receipt","id":"ATL-1042","run":"13","key":"ATL/ATL-1042","action":"duplicate","original":"12"},{"ms":22057,"kind":"input","id":"ATL-1043","call":{"site":"ATL","callId":"ATL-1043","contact":"Noah K.","callbackNumber":"+14045550143","service":"Furnace tune-up","area":"Midtown","summary":"Annual service requested.","priority":"Routine","next":"Confirm a Friday visit.","time":"09:18 ET"}},{"ms":22089,"kind":"claim","id":"ATL-1043","run":"14","action":"new","original":"14"},{"ms":23817,"kind":"write","id":"ATL-1043","run":"14","dest":"row","code":200,"body":{"callId":"ATL-1043","time":"09:18 ET","contact":"Noah K.","callbackNumber":"+14045550143","area":"Midtown","service":"Furnace tune-up","priority":"Routine","summary":"Annual service requested.","next":"Confirm a Friday visit."}},{"ms":24713,"kind":"write","id":"ATL-1043","run":"14","dest":"email","code":200,"body":{"subject":"Routine | Furnace tune-up in Midtown","body":"Noah K. in Midtown. Annual service requested.\nCall +14045550143. Confirm a Friday visit.\nReference ATL-1043"}},{"ms":25602,"kind":"write","id":"ATL-1043","run":"14","dest":"sms","code":200,"body":{"text":"Routine | Furnace tune-up in Midtown. Noah K. / +14045550143 / Annual service requested. Confirm a Friday visit."}},{"ms":26500,"kind":"failed","id":"ATL-1043","run":"14","dest":"agency","code":503},{"ms":30405,"kind":"write","id":"ATL-1043","run":"14","dest":"agency","code":200,"body":{"event":"call.completed","id":"ATL-1043","location":"ATL","service":"Furnace tune-up","contact":"Noah K.","callbackNumber":"+14045550143","area":"Midtown","time":"09:18 ET","priority":"Routine","summary":"Annual service requested.","next":"Confirm a Friday visit."}},{"ms":30416,"kind":"receipt","id":"ATL-1043","run":"14","key":"ATL/ATL-1043","action":"sent","confirmations":["row","email","sms","agency"]}],"executions":[{"run":"12","mode":"webhook","status":"success","steps":[{"name":"Call received","status":"success","start":1707,"duration":0},{"name":"Build summary","status":"success","start":1708,"duration":4},{"name":"Valid call?","status":"success","start":1712,"duration":1},{"name":"Reserve call ID","status":"success","start":1713,"duration":846},{"name":"Needs delivery?","status":"success","start":2559,"duration":1},{"name":"Save row","status":"success","start":2560,"duration":898},{"name":"Owner email","status":"success","start":3459,"duration":895},{"name":"Owner SMS","status":"success","start":4354,"duration":894},{"name":"Agency webhook","status":"success","start":5248,"duration":888},{"name":"Delivery receipt","status":"success","start":6136,"duration":4}]},{"run":"13","mode":"webhook","status":"success","steps":[{"name":"Call received","status":"success","start":14679,"duration":0},{"name":"Build summary","status":"success","start":14679,"duration":4},{"name":"Valid call?","status":"success","start":14683,"duration":1},{"name":"Reserve call ID","status":"success","start":14684,"duration":846},{"name":"Needs delivery?","status":"success","start":15531,"duration":0},{"name":"Stop repeat or conflict","status":"success","start":15531,"duration":4}]},{"run":"14","mode":"webhook","status":"success","steps":[{"name":"Call received","status":"success","start":22075,"duration":0},{"name":"Build summary","status":"success","start":22075,"duration":7},{"name":"Valid call?","status":"success","start":22082,"duration":1},{"name":"Reserve call ID","status":"success","start":22083,"duration":842},{"name":"Needs delivery?","status":"success","start":22925,"duration":0},{"name":"Save row","status":"success","start":22925,"duration":894},{"name":"Owner email","status":"success","start":23819,"duration":897},{"name":"Owner SMS","status":"success","start":24716,"duration":888},{"name":"Agency webhook","status":"success","start":25604,"duration":4804},{"name":"Delivery receipt","status":"success","start":30408,"duration":4}]}],"subtitles":[[0,2500,"Maya needs her air conditioner fixed."],[2500,6150,"She wants a call back before noon.\nWhat details will the owner get?"],[6150,8200,"One row, two owner alerts and one agency update."],[8200,13360,"The owner can see the urgency, the number to call\nand the requested time in one text."],[13360,16000,"What if the same call arrives twice?"],[16000,19300,"The ID and the details match.\nNo new messages go out."],[19300,22100,"Now try a second call."],[22100,26500,"Noah wants a furnace check.\nThis time the agency endpoint will fail once."],[26500,30405,"The agency returns 503.\nn8n waits three seconds before trying again."],[30405,33400,"Only the agency request runs again."],[33400,36700,"The owner gets one email and one text for this call."],[36700,42500,"Three incoming events. Two unique calls.\nNo duplicate alerts."]]};
+const play=document.querySelector('#play'),bar=document.querySelector('input'),ctx=document.querySelector('canvas').getContext('2d');
+let running=false,pos=0,offset=0,raf=0;
+function show(t){pos=Math.min(t,R.duration);bar.value=pos;draw(ctx,R,pos)}
+function progress(){show(performance.now()-offset);if(pos>=R.duration)running=false;if(running)raf=requestAnimationFrame(progress);else play.textContent=pos>=R.duration?'Replay':'Play'}
+function seek(n){offset=performance.now()-n;show(n)}
+bar.oninput=()=>seek(+bar.value);
+for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>seek(+b.dataset.t);
+play.onclick=()=>{cancelAnimationFrame(raf);running=!running;if(pos>=R.duration)seek(0);offset=performance.now()-pos;play.textContent=running?'Pause':'Play';if(running)progress()};
+document.querySelector('#nodes').textContent=R.executions.map(e=>'Execution #'+e.run+' / '+e.mode+' / '+e.status+'\n'+e.steps.map(k=>k.name.padEnd(30)+String(k.duration).padStart(5)+' ms   '+k.status).join('\n')).join('\n\n');
+document.querySelector('#logs').textContent=JSON.stringify(R.events,null,2);show(0);
+</script></body></html>

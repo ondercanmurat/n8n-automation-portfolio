@@ -1,0 +1,578 @@
+{
+  "verified": true,
+  "checks": [
+    "four outputs",
+    "callback number and priority",
+    "duplicate",
+    "changed callback number on same ID",
+    "missing contact",
+    "missing callback number",
+    "malformed callback number",
+    "invalid clock time",
+    "503 then success",
+    "concurrent delivery",
+    "duplicate after receiver restart"
+  ],
+  "retryDelayMs": 3043,
+  "counts": [
+    3,
+    3,
+    3,
+    3
+  ],
+  "events": [
+    {
+      "ms": 13,
+      "kind": "input",
+      "id": "ATL-1042",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1042",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 170,
+      "kind": "claim",
+      "id": "ATL-1042",
+      "run": "1",
+      "action": "new",
+      "original": "1"
+    },
+    {
+      "ms": 193,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "1",
+      "dest": "row",
+      "code": 200,
+      "body": {
+        "callId": "ATL-1042",
+        "time": "09:14 ET",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "area": "Decatur",
+        "service": "AC repair",
+        "priority": "High",
+        "summary": "AC stopped cooling.",
+        "next": "Call back before noon."
+      }
+    },
+    {
+      "ms": 203,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "1",
+      "dest": "email",
+      "code": 200,
+      "body": {
+        "subject": "Urgent | AC repair in Decatur",
+        "body": "Maya R. in Decatur. AC stopped cooling.\nCall +14045550142. Call back before noon.\nReference ATL-1042"
+      }
+    },
+    {
+      "ms": 214,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "1",
+      "dest": "sms",
+      "code": 200,
+      "body": {
+        "text": "Urgent | AC repair in Decatur. Maya R. / +14045550142 / AC stopped cooling. Call back before noon."
+      }
+    },
+    {
+      "ms": 226,
+      "kind": "write",
+      "id": "ATL-1042",
+      "run": "1",
+      "dest": "agency",
+      "code": 200,
+      "body": {
+        "event": "call.completed",
+        "id": "ATL-1042",
+        "location": "ATL",
+        "service": "AC repair",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "area": "Decatur",
+        "time": "09:14 ET",
+        "priority": "High",
+        "summary": "AC stopped cooling.",
+        "next": "Call back before noon."
+      }
+    },
+    {
+      "ms": 247,
+      "kind": "receipt",
+      "id": "ATL-1042",
+      "run": "1",
+      "key": "ATL/ATL-1042",
+      "action": "sent",
+      "confirmations": [
+        "row",
+        "email",
+        "sms",
+        "agency"
+      ]
+    },
+    {
+      "ms": 248,
+      "kind": "input",
+      "id": "ATL-1042",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1042",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 278,
+      "kind": "claim",
+      "id": "ATL-1042",
+      "run": "2",
+      "action": "duplicate",
+      "original": "1"
+    },
+    {
+      "ms": 291,
+      "kind": "receipt",
+      "id": "ATL-1042",
+      "run": "2",
+      "key": "ATL/ATL-1042",
+      "action": "duplicate",
+      "original": "1"
+    },
+    {
+      "ms": 291,
+      "kind": "input",
+      "id": "ATL-1042",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1042",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550143",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 320,
+      "kind": "claim",
+      "id": "ATL-1042",
+      "run": "3",
+      "action": "conflict",
+      "original": "1"
+    },
+    {
+      "ms": 331,
+      "kind": "receipt",
+      "id": "ATL-1042",
+      "run": "3",
+      "key": "ATL/ATL-1042",
+      "action": "conflict",
+      "original": "1"
+    },
+    {
+      "ms": 332,
+      "kind": "input",
+      "id": "ATL-1030",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1030",
+        "contact": "",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 361,
+      "kind": "receipt",
+      "id": "ATL-1030",
+      "run": "4",
+      "action": "invalid",
+      "reason": "contact"
+    },
+    {
+      "ms": 361,
+      "kind": "input",
+      "id": "ATL-1031",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1031",
+        "contact": "Maya R.",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 393,
+      "kind": "receipt",
+      "id": "ATL-1031",
+      "run": "5",
+      "action": "invalid",
+      "reason": "callbackNumber"
+    },
+    {
+      "ms": 393,
+      "kind": "input",
+      "id": "ATL-1031",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1031",
+        "contact": "Maya R.",
+        "callbackNumber": "invalid",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 432,
+      "kind": "receipt",
+      "id": "ATL-1031",
+      "run": "6",
+      "action": "invalid",
+      "reason": "callbackNumber"
+    },
+    {
+      "ms": 432,
+      "kind": "input",
+      "id": "ATL-1031",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1031",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "25:73 ET"
+      }
+    },
+    {
+      "ms": 460,
+      "kind": "receipt",
+      "id": "ATL-1031",
+      "run": "7",
+      "action": "invalid",
+      "reason": "time"
+    },
+    {
+      "ms": 461,
+      "kind": "input",
+      "id": "ATL-1043",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1043",
+        "contact": "Noah K.",
+        "callbackNumber": "+14045550143",
+        "service": "Furnace tune-up",
+        "area": "Midtown",
+        "summary": "Annual service requested.",
+        "priority": "Routine",
+        "next": "Confirm a Friday visit.",
+        "time": "09:18 ET"
+      }
+    },
+    {
+      "ms": 492,
+      "kind": "claim",
+      "id": "ATL-1043",
+      "run": "8",
+      "action": "new",
+      "original": "8"
+    },
+    {
+      "ms": 503,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "8",
+      "dest": "row",
+      "code": 200,
+      "body": {
+        "callId": "ATL-1043",
+        "time": "09:18 ET",
+        "contact": "Noah K.",
+        "callbackNumber": "+14045550143",
+        "area": "Midtown",
+        "service": "Furnace tune-up",
+        "priority": "Routine",
+        "summary": "Annual service requested.",
+        "next": "Confirm a Friday visit."
+      }
+    },
+    {
+      "ms": 513,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "8",
+      "dest": "email",
+      "code": 200,
+      "body": {
+        "subject": "Routine | Furnace tune-up in Midtown",
+        "body": "Noah K. in Midtown. Annual service requested.\nCall +14045550143. Confirm a Friday visit.\nReference ATL-1043"
+      }
+    },
+    {
+      "ms": 523,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "8",
+      "dest": "sms",
+      "code": 200,
+      "body": {
+        "text": "Routine | Furnace tune-up in Midtown. Noah K. / +14045550143 / Annual service requested. Confirm a Friday visit."
+      }
+    },
+    {
+      "ms": 527,
+      "kind": "failed",
+      "id": "ATL-1043",
+      "run": "8",
+      "dest": "agency",
+      "code": 503
+    },
+    {
+      "ms": 3570,
+      "kind": "write",
+      "id": "ATL-1043",
+      "run": "8",
+      "dest": "agency",
+      "code": 200,
+      "body": {
+        "event": "call.completed",
+        "id": "ATL-1043",
+        "location": "ATL",
+        "service": "Furnace tune-up",
+        "contact": "Noah K.",
+        "callbackNumber": "+14045550143",
+        "area": "Midtown",
+        "time": "09:18 ET",
+        "priority": "Routine",
+        "summary": "Annual service requested.",
+        "next": "Confirm a Friday visit."
+      }
+    },
+    {
+      "ms": 3582,
+      "kind": "receipt",
+      "id": "ATL-1043",
+      "run": "8",
+      "key": "ATL/ATL-1043",
+      "action": "sent",
+      "confirmations": [
+        "row",
+        "email",
+        "sms",
+        "agency"
+      ]
+    },
+    {
+      "ms": 3582,
+      "kind": "input",
+      "id": "ATL-1044",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1044",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 3583,
+      "kind": "input",
+      "id": "ATL-1044",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1044",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 3625,
+      "kind": "claim",
+      "id": "ATL-1044",
+      "run": "9",
+      "action": "new",
+      "original": "9"
+    },
+    {
+      "ms": 3635,
+      "kind": "claim",
+      "id": "ATL-1044",
+      "run": "10",
+      "action": "in_progress",
+      "original": "9"
+    },
+    {
+      "ms": 3640,
+      "kind": "write",
+      "id": "ATL-1044",
+      "run": "9",
+      "dest": "row",
+      "code": 200,
+      "body": {
+        "callId": "ATL-1044",
+        "time": "09:14 ET",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "area": "Decatur",
+        "service": "AC repair",
+        "priority": "High",
+        "summary": "AC stopped cooling.",
+        "next": "Call back before noon."
+      }
+    },
+    {
+      "ms": 3652,
+      "kind": "write",
+      "id": "ATL-1044",
+      "run": "9",
+      "dest": "email",
+      "code": 200,
+      "body": {
+        "subject": "Urgent | AC repair in Decatur",
+        "body": "Maya R. in Decatur. AC stopped cooling.\nCall +14045550142. Call back before noon.\nReference ATL-1044"
+      }
+    },
+    {
+      "ms": 3653,
+      "kind": "receipt",
+      "id": "ATL-1044",
+      "run": "10",
+      "key": "ATL/ATL-1044",
+      "action": "in_progress",
+      "original": "9"
+    },
+    {
+      "ms": 3661,
+      "kind": "write",
+      "id": "ATL-1044",
+      "run": "9",
+      "dest": "sms",
+      "code": 200,
+      "body": {
+        "text": "Urgent | AC repair in Decatur. Maya R. / +14045550142 / AC stopped cooling. Call back before noon."
+      }
+    },
+    {
+      "ms": 3670,
+      "kind": "write",
+      "id": "ATL-1044",
+      "run": "9",
+      "dest": "agency",
+      "code": 200,
+      "body": {
+        "event": "call.completed",
+        "id": "ATL-1044",
+        "location": "ATL",
+        "service": "AC repair",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "area": "Decatur",
+        "time": "09:14 ET",
+        "priority": "High",
+        "summary": "AC stopped cooling.",
+        "next": "Call back before noon."
+      }
+    },
+    {
+      "ms": 3680,
+      "kind": "receipt",
+      "id": "ATL-1044",
+      "run": "9",
+      "key": "ATL/ATL-1044",
+      "action": "sent",
+      "confirmations": [
+        "row",
+        "email",
+        "sms",
+        "agency"
+      ]
+    },
+    {
+      "kind": "receiver_restart",
+      "ms": 3684
+    },
+    {
+      "ms": 3685,
+      "kind": "input",
+      "id": "ATL-1042",
+      "call": {
+        "site": "ATL",
+        "callId": "ATL-1042",
+        "contact": "Maya R.",
+        "callbackNumber": "+14045550142",
+        "service": "AC repair",
+        "area": "Decatur",
+        "summary": "AC stopped cooling.",
+        "priority": "High",
+        "next": "Call back before noon.",
+        "time": "09:14 ET"
+      }
+    },
+    {
+      "ms": 3710,
+      "kind": "claim",
+      "id": "ATL-1042",
+      "run": "11",
+      "action": "duplicate",
+      "original": "1"
+    },
+    {
+      "ms": 3721,
+      "kind": "receipt",
+      "id": "ATL-1042",
+      "run": "11",
+      "key": "ATL/ATL-1042",
+      "action": "duplicate",
+      "original": "1"
+    }
+  ]
+}

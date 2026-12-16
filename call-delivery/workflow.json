@@ -1,0 +1,419 @@
+{
+  "name": "Service desk | Call summary delivery (local demo)",
+  "id": "CallSummaryLab26",
+  "nodes": [
+    {
+      "id": "443527f8-35ee-42e6-a5a2-a445680b539d",
+      "name": "Call received",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sample-call-summary-v1",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "96e8d636-dbc4-44e4-8cf9-785bdcc47e63"
+    },
+    {
+      "id": "1e9e30d5-57b4-4690-a54a-77ffaa914b6a",
+      "name": "Build summary",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        224,
+        0
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return (function(){\n const b=$input.first().json.body??{};\n const fields=['site','callId','contact','callbackNumber','service','area','summary','priority','next','time'];\n const issues=new Set(fields.filter(k=>typeof b[k]!=='string'||!b[k].trim()||b[k].length>160||/[\\x00-\\x1f]/.test(b[k])));\n const call=Object.fromEntries(fields.map(k=>[k,typeof b[k]==='string'?b[k].trim():'']));\n const {site,callId,contact,callbackNumber,service,area,summary,priority,next,time}=call;\n if(site!=='ATL')issues.add('site');\n if(!/^ATL-\\d{4}$/.test(callId))issues.add('callId');\n // The example only accepts fictional US numbers in the 555-0100 to 555-0199 range.\n if(!/^\\+140455501\\d{2}$/.test(callbackNumber))issues.add('callbackNumber');\n if(!['High','Routine'].includes(priority))issues.add('priority');\n if(!/^(?:[01]\\d|2[0-3]):[0-5]\\d ET$/.test(time))issues.add('time');\n const run=String($execution.id);\n if(issues.size)return [{json:{run,action:'invalid',reason:[...issues].join(', ')}}];\n const subject=(priority==='High'?'Urgent':'Routine')+' | '+service+' in '+area;\n const text=subject+'. '+contact+' / '+callbackNumber+' / '+summary+' '+next;\n return [{json:{run,call,action:'valid',key:site+'/'+callId,\n  row:{callId,time,contact,callbackNumber,area,service,priority,summary,next},\n  email:{subject,body:contact+' in '+area+'. '+summary+'\\nCall '+callbackNumber+'. '+next+'\\nReference '+callId},\n  sms:{text},\n  callback:{event:'call.completed',id:callId,location:site,service,contact,callbackNumber,area,time,priority,summary,next}\n }}];\n})();",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "64586d8d-485b-401e-8cee-9dae00a4892f",
+      "name": "Valid call?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        448,
+        0
+      ],
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "179b5563-6923-430b-9495-930fe64fdc0a",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4d47082f-5cbd-4d0a-93b7-1df0b4e2d42c",
+      "name": "Reserve call ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        672,
+        0
+      ],
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:17951/claim",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "278fa30b-e80e-4626-8a52-2a540d2e2496",
+      "name": "Needs delivery?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        896,
+        0
+      ],
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0f395a9-8ce9-4164-b5c9-cd6619a8e826",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "new",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b7745665-1768-4da9-b1ef-1de9e0a1feea",
+      "name": "Save row",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1120,
+        0
+      ],
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:17951/row",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "ee6f0712-2834-4b6a-9f72-2c83cc50b57f",
+      "name": "Owner email",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1344,
+        0
+      ],
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:17951/email",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "90de98b7-70d9-4f89-bcb2-5a1ef2edc6b1",
+      "name": "Owner SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1568,
+        0
+      ],
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:17951/sms",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "64a068cb-5876-4a3e-92c8-c50500de411a",
+      "name": "Agency webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1792,
+        0
+      ],
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:17951/agency",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "24c8f3f0-e4e3-4675-a5f4-232a4184a970",
+      "name": "Delivery receipt",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2016,
+        0
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return (function(){const {run,key,confirmations}= $input.first().json;return [{json:{run,key,action:'sent',confirmations}}]})();",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "02ed58a4-ffad-4c5a-9df6-8f2e806253a0",
+      "name": "Stop repeat or conflict",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1120,
+        224
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return (function(){const {run,key,action,original}= $input.first().json;return [{json:{run,key,action,original}}]})();",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "aa6b7db4-098d-4522-acc7-47f64dcca86e",
+      "name": "Reject incomplete call",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        672,
+        224
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return (function(){return $input.all()})();",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "f27f3d6d-a941-446d-83d8-90ac8d064261",
+      "name": "Local lab",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -255
+      ],
+      "typeVersion": 1,
+      "parameters": {
+        "width": 685,
+        "height": 182,
+        "content": "## Service desk  /  Call summaries\nLocal demonstration only. Run the included receiver on 127.0.0.1:17951 first. Send one synthetic call to the webhook. No real customer or provider data. The n8n execution ID follows each request.",
+        "color": 5
+      }
+    },
+    {
+      "id": "ebe9ee87-1161-4c55-b88a-fb39c2e718f7",
+      "name": "Test destinations",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        -248
+      ],
+      "typeVersion": 1,
+      "parameters": {
+        "width": 990,
+        "height": 170,
+        "content": "## Simulated delivery  /  Real HTTP\nFour local endpoints acknowledge writes independently. An agency 503 is retried by n8n after 3 seconds. Repeat IDs end on the lower branch. A changed payload is never silently applied.",
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Call received": {
+      "main": [
+        [
+          {
+            "node": "Build summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build summary": {
+      "main": [
+        [
+          {
+            "node": "Valid call?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid call?": {
+      "main": [
+        [
+          {
+            "node": "Reserve call ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject incomplete call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve call ID": {
+      "main": [
+        [
+          {
+            "node": "Needs delivery?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs delivery?": {
+      "main": [
+        [
+          {
+            "node": "Save row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop repeat or conflict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save row": {
+      "main": [
+        [
+          {
+            "node": "Owner email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner email": {
+      "main": [
+        [
+          {
+            "node": "Owner SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner SMS": {
+      "main": [
+        [
+          {
+            "node": "Agency webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agency webhook": {
+      "main": [
+        [
+          {
+            "node": "Delivery receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}
