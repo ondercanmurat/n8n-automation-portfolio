@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call costs · Murat Önder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#142f32;font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102d30;color:white}main,.bar{width:min(1120px,92%);margin:auto}.bar,.line,.split,.parts,.modes{display:flex;align-items:center;justify-content:space-between;gap:14px}.bar{height:68px}.brand{display:flex;align-items:center;gap:13px;font-weight:650;font-size:17px}.mark{display:flex;align-items:center;gap:3px}.mark i{display:block;width:4px;background:#99ecbc;border-radius:4px}.hint{font-size:13px;color:#526869}.bar .hint{color:#c1d7d3}.line{justify-content:flex-start;flex-wrap:wrap}.modes{padding:4px;border-radius:9px;background:#e6ebe6;gap:4px}button{cursor:pointer;border:1px solid transparent;background:transparent;font:600 14px "Segoe UI",Arial;color:inherit;border-radius:6px;padding:8px 14px;min-height:34px}button:focus-visible,input:focus-visible{outline:3px solid #418bb6;outline-offset:3px}.lang{border-color:#638483;padding:5px 12px}.lang:hover{background:#23494c}h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.4px;line-height:1.18;margin:6px 0 9px;font-weight:675}h2{font-size:21px;line-height:1.27;letter-spacing:-.45px}.cap{font:700 12px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#276557}.intro{margin:31px 0 24px}.intro p{color:#526869;font-size:16px}.intro .split{align-items:end}.reset{color:#275c57;text-decoration:underline;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:18px}.box{background:white;border:1px solid #dae2da;border-radius:17px;padding:24px}.left{background:#133c3b;color:#f8faf6;border-color:#133c3b}.left .cap{color:#9cdec0}.left .hint{color:#bdcfcb}.part{flex:1}.parts{align-items:stretch;gap:24px;margin:20px 0 18px}.part+.part{border-left:1px solid #51706b;padding-left:24px}.big{display:block;font-size:clamp(30px,4vw,47px);font-weight:650;line-height:1.2;letter-spacing:-1.7px;margin:4px 0 7px}.mint{color:#a2f1bb}.separator{border-top:1px solid #446662;padding-top:15px}.duration{border:1px solid #577c77;border-radius:8px;padding:3px 10px;font-weight:650;color:#a2f1bb}input[type=range]{width:100%;margin:13px 0 4px;accent-color:#abf5bc;cursor:pointer}#slim{display:flex;justify-content:space-between;color:#bdd8d1;font-size:12px}.rate{display:inline-block;font:600 13px Consolas,monospace;border:1px solid #547672;padding:5px 9px;border-radius:6px}.delta{padding:9px 12px;font-size:14px;color:#0e5035;background:#ddf4e6;border-radius:8px;font-weight:600}.row{display:flex;gap:10px;justify-content:space-between;align-items:center}.grand{font-size:35px;letter-spacing:-1px}.summary{margin:14px 0 10px}.summary .row{margin-top:6px}.track{height:8px;background:#edf1ec;border-radius:6px;overflow:hidden;margin:5px 0 10px}.track span{display:block;height:100%;background:#168165;border-radius:6px}.track.alt span{background:#607c9b}#descr{color:#556467;margin-top:11px;font-size:13px}.report{margin:18px 0 12px;padding:20px 24px}.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #16312d16;color:#114b3b}.modes button:hover{background:#f9fbf8}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:15px;text-align:left;font-size:14px;white-space:nowrap}th,td{border-bottom:1px solid #e8ece7;padding:10px 10px}th{font-size:12px;background:#f3f6f2;color:#4a6362;font-weight:650}td.num,th.num{text-align:right}td:first-child{font:600 14px Consolas,monospace}td:last-child{font-weight:600}tr:last-child td{border-bottom:none}.held{color:#92501c}.ok{color:#006047}.sel{background:#edfaf2}footer{color:#546867;font-size:13px;padding:4px 2px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px}#download{border:1px solid #c8d7cd;white-space:nowrap}#download:hover{background:white}details{color:#455e59;background:#e9efe7;padding:12px 16px;border-radius:9px;font-size:14px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.split{flex-wrap:wrap}.bar .hint{display:none}.report,.box{padding:17px}.intro{margin-top:20px}.parts{gap:11px}.part+.part{padding-left:14px}.modes{overflow-x:auto;width:100%;justify-content:flex-start}.modes button{white-space:nowrap;font-size:13px;padding:7px 9px}footer{flex-wrap:wrap}.big{font-size:35px}.intro p{font-size:14px}.part{font-size:14px}.left .row{flex-wrap:wrap}.rate{font-size:12px}#tablehint{font-size:12px}.intro .split{gap:0}.reset{padding-left:0}}
+</style></head>
+<body><header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i style="height:10px"></i><i style="height:21px"></i><i style="height:30px"></i><i style="height:15px"></i><i style="height:8px"></i></span> Murat Önder <span class="hint"> / &nbsp; n8n &nbsp; + &nbsp; JavaScript</span></div><div class="line"><span class="hint" data-l="tag"></span><button id="lang" class="lang">TR</button></div></div></header>
+<main><div class="intro"><div class="cap" data-l="over"></div><div class="split"><h1 data-l="title"></h1><button class="reset" id="reset" data-l="reset"></button></div><p data-l="intro"></p></div>
+<section class="grid">
+<article class="box left"><div class="row"><span class="cap" data-l="call"></span><span class="rate">+349 · 4p / 60 s</span></div>
+<div class="parts"><div class="part"><span data-l="elapsed"></span><strong class="big mint" id="a"></strong><div class="hint" id="ax"></div></div><div class="part"><span data-l="minute"></span><strong class="big" id="b"></strong><div class="hint" id="bx"></div></div></div>
+<div class="row separator"><label for="range" data-l="slider"></label><output for="range" class="duration" id="duration"></output></div>
+<input type="range" id="range" min="0" max="180" value="75" step="1"><div id="slim"><span>0 s</span><span>60 s</span><span>120 s</span><span>180 s</span></div></article>
+<article class="box" aria-live="polite"><div class="row"><h2 data-l="batch"></h2><span class="cap" id="status"></span></div>
+<div class="summary"><div class="row"><span data-l="elapsed"></span><b id="totalA"></b></div><div class="track"><span id="meterA"></span></div>
+<div class="row"><span data-l="minute"></span><b id="totalB"></b></div><div class="track alt"><span id="meterB"></span></div></div>
+<div class="delta" id="delta"></div><p id="descr"></p></article>
+</section>
+<section class="report box"><div class="split"><div><h2 data-l="log"></h2><div class="hint" id="tablehint"></div></div>
+<nav class="modes"><button data-view="ext" data-l="exts"></button><button data-view="lines" data-l="calls"></button><button data-view="issues" data-l="exceptions"></button></nav></div>
+<div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+<details><summary data-l="rules"></summary><p data-l="basis"></p><p data-l="boundary"></p></details>
+<footer><span data-l="foot"></span><button id="download" data-l="export"></button></footer>
+</main><script>
+function calculate(batch) {
+  if (!batch || batch.currency !== 'GBP' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(batch.period) ||
+      !Array.isArray(batch.calls) || !Array.isArray(batch.rates) || !batch.rates.length)
+    throw Error('Use a single monthly batch in GBP with a nonempty rate card');
+  const rates = new Map();
+  for (const r of batch.rates) {
+    if (typeof r.prefix !== 'string' || !/^[1-9]\d{0,14}$/.test(r.prefix) ||
+        !Number.isSafeInteger(r.pence) || r.pence < 0 || r.pence > 100000 ||
+        typeof r.label !== 'string' || !r.label.trim() || rates.has(r.prefix))
+      throw Error('Invalid rate or duplicate prefix');
+    rates.set(r.prefix,r);
+  }
+  const rows=[], groups=new Map(), extensions=new Map();
+  for (const [index,c] of batch.calls.entries()) {
+    const digits=typeof c?.number==='string' ? c.number.replace(/[\s()-]/g,'').replace(/^(?:\+|00)/,'') : '';
+    const row={line:index+1,id:c?.id??'',ext:c?.ext??'',seconds:c?.seconds??null,status:'review',reason:'',prefix:null,rate:null,actual:null,rounded:null};
+    rows.push(row);
+    if(typeof c?.id!=='string'||!/^[a-zA-Z0-9][\w-]{0,49}$/.test(c.id)){row.reason='invalid-id';continue}
+    const issue=typeof c.ext!=='string'||!/^\d{1,8}$/.test(c.ext)?'extension':
+      !/^[1-9]\d{5,14}$/.test(digits)?'number':
+      !Number.isSafeInteger(c.seconds)||c.seconds<0||c.seconds>86400?'duration':'';
+    if(!groups.has(c.id))groups.set(c.id,[]);
+    groups.get(c.id).push({row,digits,issue});
+  }
+  for(const group of groups.values()) {
+    const {row,digits,issue}=group[0];
+    const conflict=group.some(v=>v.digits!==digits||v.row.ext!==row.ext||v.row.seconds!==row.seconds);
+    if(conflict||group.some(v=>v.issue)){
+      for(const v of group)v.row.reason=conflict?'conflict':(issue||v.issue||'invalid-group');
+      continue;
+    }
+    for(const v of group.slice(1)){v.row.status='duplicate';v.row.reason='repeat';v.row.original=row.line}
+    let rate;
+    for(let len=digits.length;len>=1;len--){
+      rate=rates.get(digits.slice(0,len)); if(rate)break;
+    }
+    if(!rate){row.reason='no-rate';continue}
+    row.prefix=rate.prefix;row.rate=rate.pence;row.destination=rate.label;row.status='rated';
+    row.actual=Math.floor((row.seconds*rate.pence+30)/60);
+    row.rounded=Math.ceil(row.seconds/60)*rate.pence;
+    if(!extensions.has(row.ext)) extensions.set(row.ext,{ext:row.ext,calls:0,seconds:0,actual:0,rounded:0});
+    const e=extensions.get(row.ext);e.calls++;e.seconds+=row.seconds;e.actual+=row.actual;e.rounded+=row.rounded;
+  }
+  const totals={rated:0,review:0,duplicate:0,actual:0,rounded:0};
+  for(const row of rows){
+    totals[row.status]++;
+    if(row.status==='rated'){totals.actual+=row.actual;totals.rounded+=row.rounded}
+  }
+  if(!Number.isSafeInteger(totals.rounded))throw Error('Batch exceeds safe integer range');
+  return {period:batch.period,currency:'GBP',unit:'pence',totals,extensions:Array.from(extensions.values()).sort((a,b)=>a.ext.localeCompare(b.ext)),rows};
+}
+const base={"period":"2026-11","currency":"GBP","rates":[{"prefix":"34","label":"Spain","pence":7},{"prefix":"349","label":"Spain · 349","pence":4},{"prefix":"44","label":"United Kingdom","pence":3},{"prefix":"33","label":"France","pence":5}],"calls":[{"id":"C-101","ext":"201","number":"+34900000000","seconds":75},{"id":"C-102","ext":"202","number":"004400000000","seconds":60},{"id":"C-103","ext":"201","number":"+34600000000","seconds":90},{"id":"C-104","ext":"203","number":"+33000000000","seconds":61},{"id":"C-105","ext":"202","number":"+34 900 000 001","seconds":25},{"id":"C-106","ext":"203","number":"+44 0000 0001","seconds":120},{"id":"C-101","ext":"201","number":"0034900000000","seconds":75},{"id":"C-107","ext":"201","number":"+81000000000","seconds":37},{"id":"C-108","ext":"202","number":"+44000000000","seconds":-5},{"id":"C-109","ext":"203","number":"+33000000001","seconds":48},{"id":"C-109","ext":"203","number":"+33000000001","seconds":59},{"id":"C-110","ext":"201","number":"+34900000002","seconds":0}]};
+
+const copy={
+en:{tag:"Offline sample · November 2026",over:"Call cost audit   /   12 sample records",title:"What does one call cost?",intro:"Change the duration of call C-101 to compare two pricing rules across the same month.",reset:"Reset to 75 s",call:"C-101  /  Extension 201",elapsed:"Per second",minute:"Per started minute",slider:"Call duration",batch:"Monthly total",base:"Sample",what:"Scenario",gap:"Difference across all rated calls",log:"Cost breakdown",exts:"Extensions",calls:"All calls",exceptions:"Exceptions",summary:"Only rated calls contribute to these totals.",included:"rated",dups:"repeat",held:"held for review",cols:["Extension","Calls","Duration","Per second","Per minute","Difference"],detail:["Call ID","Ext.","Duration","Prefix","Per second","Per minute","Decision"],rules:"Rate card and review rules",basis:"Rates per 60 seconds in pence: 349 → 4p, 34 → 7p, 44 → 3p, 33 → 5p. The longest matching prefix wins. Per-second charges round to the nearest penny on each call, with ties rounded up. The other rule rounds time up to a whole minute. Zero seconds costs nothing.",boundary:"C-101 has an identical repeat. The slider updates both copies, and only one is charged. Different records sharing a call ID are held together. This sample compares policies for a single period in GBP. It excludes taxes, connection fees and recurring charges.",foot:"Synthetic records · Local calculation using the same rules as the n8n workflow.",export:"Download audit JSON",rated:"Rated",repeat:"Repeat of row 1",duration:"Invalid duration",conflict:"Conflicting ID","no-rate":"No matching rate",minutes:"min",issues:"Zero charges are shown as £0.00. A dash means the row was excluded."},
+tr:{tag:"Çevrimdışı örnek · Kasım 2026",over:"Arama ücreti kontrolü   /   12 örnek kayıt",title:"Bir aramanın ücreti ne kadar?",intro:"C-101 aramasının süresini değiştirerek iki tarifenin aylık toplama etkisini karşılaştır.",reset:"75 saniyeye dön",call:"C-101  /  Dahili 201",elapsed:"Saniye başına",minute:"Başlanan dakika başına",slider:"Arama süresi",batch:"Aylık toplam",base:"Örnek",what:"Senaryo",gap:"Hesaplanan aramalardaki toplam fark",log:"Ücret dökümü",exts:"Dahililer",calls:"Tüm aramalar",exceptions:"İstisnalar",summary:"Yalnızca ücreti hesaplanan aramalar toplama girer.",included:"hesaplanan",dups:"tekrar",held:"incelemede",cols:["Dahili","Arama","Süre","Saniye bazlı","Dakika bazlı","Fark"],detail:["Arama","Dahili","Süre","Kod","Saniye bazlı","Dakika bazlı","Karar"],rules:"Tarifeler ve kontrol kuralları",basis:"60 saniye için peni cinsinden tarifeler 349 → 4p, 34 → 7p, 44 → 3p, 33 → 5p. En uzun eşleşen kod kullanılır. Saniye bazlı ücret her aramada en yakın peniye, yarım peni yukarı yuvarlanır. Diğer tarifede başlayan dakika tam sayılır. Sıfır saniye ücretsizdir.",boundary:"C-101 iki kez geldiği için kaydırıcı ikisini birlikte değiştirir. Ücreti yalnızca bir kez eklenir. Aynı kimlikle farklı kayıtlar gelirse ikisi de incelemeye ayrılır. Tutarlar tek dönem için sterlindir. Vergi, bağlantı ve abonelik ücretleri hariçtir.",foot:"Kurgusal veriler · Hesaplama aynı n8n kurallarıyla cihazda yapılır.",export:"JSON raporunu indir",rated:"Hesaplandı",repeat:"1. satırın tekrarı",duration:"Geçersiz süre",conflict:"Çelişkili kayıt","no-rate":"Tarife yok",minutes:"dk",issues:"Sıfır ücret £0,00 olarak görünür. Çizgi, satırın toplam dışında kaldığını gösterir."}};
+const el=id=>document.getElementById(id), put=(id,v)=>el(id).textContent=v;
+let lang='en',view='ext',report;
+function render(){
+ const m=copy[lang],seconds=Number(el('range').value),batch=JSON.parse(JSON.stringify(base));
+ batch.calls.filter(c=>c.id==='C-101').forEach(c=>c.seconds=seconds);
+ report=calculate(batch);
+ const f=v=>v===null?'—':'£'+(v/100).toFixed(2).replace('.',lang==='tr'?',':'.');
+ const t=report.totals,c=report.rows[0];
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-l]').forEach(i=>i.textContent=m[i.dataset.l]);
+ document.querySelectorAll('[data-view]').forEach(i=>i.setAttribute('aria-pressed',String(i.dataset.view===view)));
+ put('lang',lang==='en'?'TR':'EN');put('status',seconds===75?m.base:m.what);
+ put('duration',seconds+' s');put('a',f(c.actual));put('b',f(c.rounded));put('ax',seconds+' s × 4p / 60 s');put('bx',Math.ceil(seconds/60)+' '+m.minutes+' × 4p');
+ put('totalA',f(t.actual));put('totalB',f(t.rounded));put('delta',m.gap+' · '+f(t.rounded-t.actual));
+ put('descr',t.rated+' '+m.included+'   ·   '+t.duplicate+' '+m.dups+'   ·   '+t.review+' '+m.held);
+ el('meterA').style.width=100*t.actual/t.rounded+'%';el('meterB').style.width='100%';
+ put('tablehint',view==='ext'?m.summary:m.issues);
+ const ext=view==='ext',head=ext?m.cols:m.detail;
+ const cells=(p,arr,tag,cls='')=>{const tr=document.createElement('tr');tr.className=cls;
+ arr.forEach((v,i)=>{const cell=document.createElement(tag);cell.textContent=v;cell.className=i>0&&(ext||i<head.length-1)?'num':'';tr.appendChild(cell)});el(p).appendChild(tr)};
+ el('thead').replaceChildren();el('tbody').replaceChildren();cells('thead',head,'th');
+ if(ext)report.extensions.forEach(e=>cells('tbody',[e.ext,e.calls,e.seconds+' s',f(e.actual),f(e.rounded),f(e.rounded-e.actual)],'td',e.ext==='201'?'sel':''));
+ else report.rows.filter(r=>view==='lines'||r.status!=='rated').forEach(r=>cells('tbody',[r.id,r.ext,r.seconds+' s',r.prefix||'—',f(r.actual),f(r.rounded),m[r.reason||r.status]],'td',r.status==='rated'?'ok':'held'));
+}
+el('range').oninput=render;el('reset').onclick=()=>{el('range').value=75;render()};
+el('lang').onclick=()=>{lang=lang==='en'?'tr':'en';render()};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+el('download').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.href=url;a.download='call-audit-'+report.period+'-'+report.rows[0].seconds+'s.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+render();
+</script></body></html>

@@ -1,0 +1,226 @@
+{
+  "runtime": "n8n 2.50.11",
+  "status": "success",
+  "startedAt": "2026-12-15T07:42:23.735Z",
+  "steps": [
+    {
+      "node": "Run demo",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "node": "Monthly sample",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "node": "Rate and reconcile",
+      "status": "success",
+      "items": 1
+    },
+    {
+      "node": "Extension totals",
+      "status": "success",
+      "items": 3
+    },
+    {
+      "node": "Call audit",
+      "status": "success",
+      "items": 12
+    },
+    {
+      "node": "Exceptions",
+      "status": "success",
+      "items": 5
+    }
+  ],
+  "result": {
+    "period": "2026-11",
+    "currency": "GBP",
+    "unit": "pence",
+    "totals": {
+      "rated": 7,
+      "review": 4,
+      "duplicate": 1,
+      "actual": 32,
+      "rounded": 45
+    },
+    "extensions": [
+      {
+        "ext": "201",
+        "calls": 3,
+        "seconds": 165,
+        "actual": 16,
+        "rounded": 22
+      },
+      {
+        "ext": "202",
+        "calls": 2,
+        "seconds": 85,
+        "actual": 5,
+        "rounded": 7
+      },
+      {
+        "ext": "203",
+        "calls": 2,
+        "seconds": 181,
+        "actual": 11,
+        "rounded": 16
+      }
+    ],
+    "rows": [
+      {
+        "line": 1,
+        "id": "C-101",
+        "ext": "201",
+        "seconds": 75,
+        "status": "rated",
+        "reason": "",
+        "prefix": "349",
+        "rate": 4,
+        "actual": 5,
+        "rounded": 8,
+        "destination": "Spain · 349"
+      },
+      {
+        "line": 2,
+        "id": "C-102",
+        "ext": "202",
+        "seconds": 60,
+        "status": "rated",
+        "reason": "",
+        "prefix": "44",
+        "rate": 3,
+        "actual": 3,
+        "rounded": 3,
+        "destination": "United Kingdom"
+      },
+      {
+        "line": 3,
+        "id": "C-103",
+        "ext": "201",
+        "seconds": 90,
+        "status": "rated",
+        "reason": "",
+        "prefix": "34",
+        "rate": 7,
+        "actual": 11,
+        "rounded": 14,
+        "destination": "Spain"
+      },
+      {
+        "line": 4,
+        "id": "C-104",
+        "ext": "203",
+        "seconds": 61,
+        "status": "rated",
+        "reason": "",
+        "prefix": "33",
+        "rate": 5,
+        "actual": 5,
+        "rounded": 10,
+        "destination": "France"
+      },
+      {
+        "line": 5,
+        "id": "C-105",
+        "ext": "202",
+        "seconds": 25,
+        "status": "rated",
+        "reason": "",
+        "prefix": "349",
+        "rate": 4,
+        "actual": 2,
+        "rounded": 4,
+        "destination": "Spain · 349"
+      },
+      {
+        "line": 6,
+        "id": "C-106",
+        "ext": "203",
+        "seconds": 120,
+        "status": "rated",
+        "reason": "",
+        "prefix": "44",
+        "rate": 3,
+        "actual": 6,
+        "rounded": 6,
+        "destination": "United Kingdom"
+      },
+      {
+        "line": 7,
+        "id": "C-101",
+        "ext": "201",
+        "seconds": 75,
+        "status": "duplicate",
+        "reason": "repeat",
+        "prefix": null,
+        "rate": null,
+        "actual": null,
+        "rounded": null,
+        "original": 1
+      },
+      {
+        "line": 8,
+        "id": "C-107",
+        "ext": "201",
+        "seconds": 37,
+        "status": "review",
+        "reason": "no-rate",
+        "prefix": null,
+        "rate": null,
+        "actual": null,
+        "rounded": null
+      },
+      {
+        "line": 9,
+        "id": "C-108",
+        "ext": "202",
+        "seconds": -5,
+        "status": "review",
+        "reason": "duration",
+        "prefix": null,
+        "rate": null,
+        "actual": null,
+        "rounded": null
+      },
+      {
+        "line": 10,
+        "id": "C-109",
+        "ext": "203",
+        "seconds": 48,
+        "status": "review",
+        "reason": "conflict",
+        "prefix": null,
+        "rate": null,
+        "actual": null,
+        "rounded": null
+      },
+      {
+        "line": 11,
+        "id": "C-109",
+        "ext": "203",
+        "seconds": 59,
+        "status": "review",
+        "reason": "conflict",
+        "prefix": null,
+        "rate": null,
+        "actual": null,
+        "rounded": null
+      },
+      {
+        "line": 12,
+        "id": "C-110",
+        "ext": "201",
+        "seconds": 0,
+        "status": "rated",
+        "reason": "",
+        "prefix": "349",
+        "rate": 4,
+        "actual": 0,
+        "rounded": 0,
+        "destination": "Spain · 349"
+      }
+    ]
+  }
+}

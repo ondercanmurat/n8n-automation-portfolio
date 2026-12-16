@@ -1,0 +1,170 @@
+{
+  "name": "Monthly call costs | Rate audit",
+  "id": "CostReviewDec15A",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c9c02a4b-3979-4ec9-b88a-bc03648cefb8",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        190
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3b68e2fe-c577-4611-98bd-17d2d03d6ccf",
+      "name": "Monthly sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        190
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json: {\n  \"period\": \"2026-11\",\n  \"currency\": \"GBP\",\n  \"rates\": [\n    {\n      \"prefix\": \"34\",\n      \"label\": \"Spain\",\n      \"pence\": 7\n    },\n    {\n      \"prefix\": \"349\",\n      \"label\": \"Spain · 349\",\n      \"pence\": 4\n    },\n    {\n      \"prefix\": \"44\",\n      \"label\": \"United Kingdom\",\n      \"pence\": 3\n    },\n    {\n      \"prefix\": \"33\",\n      \"label\": \"France\",\n      \"pence\": 5\n    }\n  ],\n  \"calls\": [\n    {\n      \"id\": \"C-101\",\n      \"ext\": \"201\",\n      \"number\": \"+34900000000\",\n      \"seconds\": 75\n    },\n    {\n      \"id\": \"C-102\",\n      \"ext\": \"202\",\n      \"number\": \"004400000000\",\n      \"seconds\": 60\n    },\n    {\n      \"id\": \"C-103\",\n      \"ext\": \"201\",\n      \"number\": \"+34600000000\",\n      \"seconds\": 90\n    },\n    {\n      \"id\": \"C-104\",\n      \"ext\": \"203\",\n      \"number\": \"+33000000000\",\n      \"seconds\": 61\n    },\n    {\n      \"id\": \"C-105\",\n      \"ext\": \"202\",\n      \"number\": \"+34 900 000 001\",\n      \"seconds\": 25\n    },\n    {\n      \"id\": \"C-106\",\n      \"ext\": \"203\",\n      \"number\": \"+44 0000 0001\",\n      \"seconds\": 120\n    },\n    {\n      \"id\": \"C-101\",\n      \"ext\": \"201\",\n      \"number\": \"0034900000000\",\n      \"seconds\": 75\n    },\n    {\n      \"id\": \"C-107\",\n      \"ext\": \"201\",\n      \"number\": \"+81000000000\",\n      \"seconds\": 37\n    },\n    {\n      \"id\": \"C-108\",\n      \"ext\": \"202\",\n      \"number\": \"+44000000000\",\n      \"seconds\": -5\n    },\n    {\n      \"id\": \"C-109\",\n      \"ext\": \"203\",\n      \"number\": \"+33000000001\",\n      \"seconds\": 48\n    },\n    {\n      \"id\": \"C-109\",\n      \"ext\": \"203\",\n      \"number\": \"+33000000001\",\n      \"seconds\": 59\n    },\n    {\n      \"id\": \"C-110\",\n      \"ext\": \"201\",\n      \"number\": \"+34900000002\",\n      \"seconds\": 0\n    }\n  ]\n}}];"
+      }
+    },
+    {
+      "id": "0e42b12d-f773-4878-86cc-2cddec29ceab",
+      "name": "Rate and reconcile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        505,
+        190
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function calculate(batch) {\n  if (!batch || batch.currency !== 'GBP' || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(batch.period) ||\n      !Array.isArray(batch.calls) || !Array.isArray(batch.rates) || !batch.rates.length)\n    throw Error('Use a single monthly batch in GBP with a nonempty rate card');\n  const rates = new Map();\n  for (const r of batch.rates) {\n    if (typeof r.prefix !== 'string' || !/^[1-9]\\d{0,14}$/.test(r.prefix) ||\n        !Number.isSafeInteger(r.pence) || r.pence < 0 || r.pence > 100000 ||\n        typeof r.label !== 'string' || !r.label.trim() || rates.has(r.prefix))\n      throw Error('Invalid rate or duplicate prefix');\n    rates.set(r.prefix,r);\n  }\n  const rows=[], groups=new Map(), extensions=new Map();\n  for (const [index,c] of batch.calls.entries()) {\n    const digits=typeof c?.number==='string' ? c.number.replace(/[\\s()-]/g,'').replace(/^(?:\\+|00)/,'') : '';\n    const row={line:index+1,id:c?.id??'',ext:c?.ext??'',seconds:c?.seconds??null,status:'review',reason:'',prefix:null,rate:null,actual:null,rounded:null};\n    rows.push(row);\n    if(typeof c?.id!=='string'||!/^[a-zA-Z0-9][\\w-]{0,49}$/.test(c.id)){row.reason='invalid-id';continue}\n    const issue=typeof c.ext!=='string'||!/^\\d{1,8}$/.test(c.ext)?'extension':\n      !/^[1-9]\\d{5,14}$/.test(digits)?'number':\n      !Number.isSafeInteger(c.seconds)||c.seconds<0||c.seconds>86400?'duration':'';\n    if(!groups.has(c.id))groups.set(c.id,[]);\n    groups.get(c.id).push({row,digits,issue});\n  }\n  for(const group of groups.values()) {\n    const {row,digits,issue}=group[0];\n    const conflict=group.some(v=>v.digits!==digits||v.row.ext!==row.ext||v.row.seconds!==row.seconds);\n    if(conflict||group.some(v=>v.issue)){\n      for(const v of group)v.row.reason=conflict?'conflict':(issue||v.issue||'invalid-group');\n      continue;\n    }\n    for(const v of group.slice(1)){v.row.status='duplicate';v.row.reason='repeat';v.row.original=row.line}\n    let rate;\n    for(let len=digits.length;len>=1;len--){\n      rate=rates.get(digits.slice(0,len)); if(rate)break;\n    }\n    if(!rate){row.reason='no-rate';continue}\n    row.prefix=rate.prefix;row.rate=rate.pence;row.destination=rate.label;row.status='rated';\n    row.actual=Math.floor((row.seconds*rate.pence+30)/60);\n    row.rounded=Math.ceil(row.seconds/60)*rate.pence;\n    if(!extensions.has(row.ext)) extensions.set(row.ext,{ext:row.ext,calls:0,seconds:0,actual:0,rounded:0});\n    const e=extensions.get(row.ext);e.calls++;e.seconds+=row.seconds;e.actual+=row.actual;e.rounded+=row.rounded;\n  }\n  const totals={rated:0,review:0,duplicate:0,actual:0,rounded:0};\n  for(const row of rows){\n    totals[row.status]++;\n    if(row.status==='rated'){totals.actual+=row.actual;totals.rounded+=row.rounded}\n  }\n  if(!Number.isSafeInteger(totals.rounded))throw Error('Batch exceeds safe integer range');\n  return {period:batch.period,currency:'GBP',unit:'pence',totals,extensions:Array.from(extensions.values()).sort((a,b)=>a.ext.localeCompare(b.ext)),rows};\n}\nreturn [{json:calculate($input.first().json)}];"
+      }
+    },
+    {
+      "id": "10ae2c98-e822-40f9-a1a0-cc3fb7cc958c",
+      "name": "Extension totals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.first().json.extensions.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "e0298085-0e54-4116-a0b0-152f37bbc9db",
+      "name": "Call audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        190
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.first().json.rows.map(json=>({json}));"
+      }
+    },
+    {
+      "id": "5aa4828c-d9e0-42ad-bcbe-9ed2e2a3e481",
+      "name": "Exceptions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        380
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.first().json.rows.filter(r=>r.status!=='rated').map(json=>({json}));"
+      }
+    },
+    {
+      "id": "5844db49-810c-43fc-b313-85529e8bd334",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -35,
+        -140
+      ],
+      "parameters": {
+        "width": 731,
+        "height": 225,
+        "color": 5,
+        "content": "## One month of fictional calls\nRun the demo and open Rate and reconcile for the full result. C-101 lasts 75 seconds. Prefix 349 takes priority over 34. The comparison is 5p by elapsed time and 8p by started minute.\n\nAmounts are integer pence. The sample makes no calls and issues no bills."
+      }
+    },
+    {
+      "id": "b5232616-8860-47c9-9213-3ba08cee3d40",
+      "name": "Output guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1050,
+        10
+      ],
+      "parameters": {
+        "width": 345,
+        "height": 435,
+        "color": 4,
+        "content": "### Extension totals\nOnly validated calls contribute to each extension. Both pricing policies are shown.\n\n### Call audit\nOne decision per source row. No full telephone numbers in the results.\n\n### Exceptions\nCheck the repeat, conflicting IDs, missing rate and invalid duration. Conflicting IDs are withheld in full."
+      }
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Monthly sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monthly sample": {
+      "main": [
+        [
+          {
+            "node": "Rate and reconcile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate and reconcile": {
+      "main": [
+        [
+          {
+            "node": "Extension totals",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Call audit",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Exceptions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "tags": []
+}
