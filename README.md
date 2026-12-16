@@ -1,15 +1,50 @@
 # n8n automation portfolio
 
-**Murat Önder** · Computer engineer
+**Murat Önder** · Computer engineer · [muratcanonder.com](https://muratcanonder.com/)
 
-I build and test workflows for teams that need reliable data before it reaches their business systems. This portfolio includes importable n8n workflows, synthetic inputs, actual test outputs and the limits of each example.
+I build n8n workflows for small teams that need to check records, control costs and follow up on service calls. These five examples use fictional data. You can inspect the results without installing n8n.
 
-| Project | Tested scenario | Files |
+| Project | What the test showed | Evidence |
 | --- | --- | --- |
-| **02 · Invoice intake** | Extract text from PDFs, check totals and identify conflicting records | [Workflow](invoice-intake.json) · [Excel audit](invoice-audit.xlsx) · [Tests](invoice-test.cjs) |
-| **01 · Event registration** | Keep valid bookings across events while catching repeats | [Workflow](event-registrations.json) · [Ready list](ready.csv) · [Tests](verify.cjs) |
+| [**05 · Product video approval**](product-video/) | Six catalog rows produced one request preview. Three needed attention and two were repeats | [Run log](product-video/run.json) · [8 tests](product-video/check.cjs) |
+| [**04 · Call delivery**](call-delivery/) | One simulated owner text per service call, even after the test receiver restarted | [Owner alert](call-delivery/preview.png) · [11 checks](call-delivery/test-results.json) |
+| [**03 · Call costs**](call-costs/) | Rounding up to whole minutes added 13p across seven sample calls | [One-page report](call-costs/call-cost-audit.pdf) · [Run log](call-costs/run.json) |
+| **02 · Invoice intake** | A £42 change on an existing invoice went to review | [Decision](invoice-preview.png) · [Excel audit](invoice-audit.xlsx) |
+| **01 · Event registration** | One attendee kept both bookings across two events. A repeat was excluded | [Decision](preview-en.png) · [Ready list](ready.csv) |
 
-To explore either demo offline, select **Code → Download ZIP** and extract the folder. Open `invoice-demo.html` for invoices or `index.html` for event registrations. Both support English and Turkish.
+**For a small pilot**, send the field names and one anonymised example of the outcome you expect. I’ll confirm the matching rules, exceptions and acceptance test before quoting the work.
+
+For the four interactive demos, select **Code → Download ZIP** and extract the folder. Open `call-delivery/index.html` for the English replay. The call pricing, invoice and registration demos support English and Turkish. Open `call-costs/index.html`, `invoice-demo.html` or `index.html` respectively. The video example includes an importable workflow and a recorded decision log.
+
+## 05 · Approve product videos before spending money
+
+An online store has a sample budget of **250 cents**. The mug and the bag each need a six-second clip at a fictional rate of 25 cents per second. The mug fits. The bag stays on hold. Raising the limit to **300 cents** allows both requests.
+
+| Ready for a request | Skipped | Held for review |
+| --- | --- | --- |
+| 1 approved brief | 1 duplicate and 1 existing job | 1 missing image, 1 missing approval and 1 over budget |
+
+The workflow prepares a request preview for human review. It generates no video and makes no paid API calls.
+
+[Try the budget change](product-video/README.md) · [Inspect the workflow](product-video/workflow.json) · [See all six decisions](product-video/run.json)
+
+## 04 · Reliable call summaries
+
+Maya needs a callback before noon. The sample owner alert shows her number, urgency and deadline. A replay adds **zero extra notifications**. When another call hits a temporary agency outage, only the failed request runs again.
+
+![Simulated owner notification with a fictional callback number, urgency and requested time](call-delivery/preview.png)
+
+[See the retry diagram and setup guide](call-delivery/README.md) · [View the recorded events](call-delivery/recording.json) · [Run the local harness](call-delivery/run-demo.cjs)
+
+All 11 checks passed on a local n8n instance with simulated destinations. A single test receiver stores deliveries in SQLite. Restarting it and submitting Maya’s call again produced zero new writes. [Inspect the workflow](call-delivery/workflow.json).
+
+## 03 · Monthly call costs
+
+A 75-second call at 4p per minute costs **5p by elapsed time** or **8p by started minute**. Move the duration slider to see the difference on the call, its extension and the monthly total. Switch to **Exceptions** to see why a row was held.
+
+[View the one-page sample report](call-costs/call-cost-audit.pdf) · [Open the case notes](call-costs/README.md) · [Inspect the n8n output](call-costs/run.json) · [Demo source](call-costs/index.html)
+
+The local n8n run evaluated 12 fictional rows. Seven calls contributed to the totals, one exact repeat was skipped and four rows need review. Monthly charges were **£0.32** and **£0.45** under the two policies. The demo runs offline and never issues a bill.
 
 ## 02 · Invoice intake from PDF attachments
 
