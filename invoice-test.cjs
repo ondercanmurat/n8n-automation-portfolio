@@ -51,6 +51,36 @@ for(const f of files.slice(0,10)){
 const decide=(batch,extra)=>code('Validate and match',
   batch.map((d,i)=>({json:d.error?{error:'Read failed'}:{text:d.text},pairedItem:{item:i}})),
   batch.map(d=>({json:{source:d.source}})),extra).map(r=>r.json);
+// One email, two PDFs. Equal counts alone cannot prove the audit trail.
+const attachments=docs.slice(5,7);
+const originRows=attachments.map(({source})=>({json:{source}}));
+const linked=(a,b)=>code('Validate and match',[
+  {json:{text:attachments[1].text},pairedItem:a},
+  {json:{text:attachments[0].text},pairedItem:b}
+],originRows);
+for(const [first,second] of [[1,0],[{item:1,input:0},[{item:0}]]]){
+  const swapped=linked(first,second);
+  assert.deepEqual(swapped.map(({json:r})=>[r.Invoice,r.File,r.Part,r.Reason]),[
+    ['BR-219','cairn-219-revised.pdf','attachment_1','REGISTER_CONFLICT'],
+    ['BR-220','cairn-220.pdf','attachment_0','IN_REGISTER']
+  ]);
+  assert.deepEqual(swapped.map(r=>r.pairedItem.item),[0,1]);
+}
+for(const [scenario,first,second] of [
+  ['reused source',{item:0},{item:0}],
+  ['missing source',undefined,0],
+  ['multiple sources',[{item:1},{item:0}],0],
+  ['empty link',[],0],
+  ['out of range',{item:2},0],
+  ['wrong input',{item:1,input:1},0],
+  ['non-integer index',{item:'1'},0]
+]){
+  assert.throws(()=>linked(first,second),/Cannot trace a PDF/,scenario);
+}
+assert.equal(code('Validate and match',[{json:{text:attachments[0].text}}],
+  [originRows[0]])[0].json.File,'cairn-220.pdf');
+console.log('PASS Attachment links survive reordering and reject ambiguous or repeated sources');
+
 const rows=decide(docs);
 assert.deepEqual(rows,normal);
 assert.deepEqual(rows.map(r=>r.Reason),[

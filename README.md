@@ -77,6 +77,8 @@ Each run starts from the supplied register. The workflow does not persist new re
 3. Open `invoice-demo.html` locally to inspect the PDF, extracted text, decision and audit download for each run. The viewer contains recorded outputs. It never connects to a mailbox.
 4. Run `node invoice-test.cjs` from the extracted repository. The test executes the Code nodes with the captured PDF text, checks the register replay, exercises conflicting records and verifies the embedded Excel download. Run the workflow itself to test the native PDF reader and Excel conversion.
 
+**Attachment check.** A single email can carry two different invoices. The [local test](invoice-test.cjs) reverses the extraction order and checks that the revised £342 invoice still points to `cairn-219-revised.pdf`. If two results point to the same attachment, or a batch lacks a unique link for each PDF, the workflow stops before producing an audit file. Check the extraction links before rerunning the batch.
+
 ### Supported layouts and boundaries
 
 The parser recognizes specific English, German and Turkish labels on text-based invoices. It uses a configured supplier list, an invoice number and an explicit currency in USD, GBP, EUR or TRY. Amounts require two decimal places. The checks use integer minor units. The sample assumes net plus tax equals total. Unrecognized layouts, credit notes, extra adjustments and scans need separate handling.
