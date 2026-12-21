@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' data: file:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Crosscheck · Excel Reconciliation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap line"><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" width="35" height="35"><rect width="36" height="36" rx="10" fill="#106851"/><path d="M7 14h8l4 8h10M24 17l5 5-5 5" stroke="#adf2cb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M29 12h-7l-8 12H7M12 19l-5 5 5 5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(0 -1)"/></svg>Crosscheck</div>
+<div class="cluster"><span class="secure"><i data-icon="lock"></i>Processed on this device</span><button class="text" id="help"><i data-icon="help"></i>How it works</button></div></div></header>
+<main class="wrap">
+<div class="line heading"><div><div class="cluster"><h1>Excel Reconciliation</h1><span id="mode" class="sample">Sample data</span></div>
+<p>Match invoices to payments and trace every difference to its source.</p></div>
+<div class="cluster"><button id="again" hidden><i data-icon="switch"></i>Next pair</button><button id="reset"><i data-icon="upload"></i>Use my files</button><button class="primary" id="export" disabled><i data-icon="download"></i>Export Excel</button></div></div>
+<noscript>This tool needs JavaScript enabled in your browser.</noscript>
+<div id="warning" role="alert" hidden></div>
+<section class="panel" aria-label="File selection">
+<div class="pair"><div id="left" class="file"></div><span class="bridge"><i data-icon="switch"></i></span><div id="right" class="file"></div></div>
+<div class="line rules"><button class="text" id="settings" aria-expanded="false" aria-controls="options"><i data-icon="sliders"></i>Columns &amp; rules<i data-icon="down"></i></button><span id="ruleText"></span><button id="run" class="primary" hidden>Compare files <i data-icon="arrow"></i></button></div>
+<div id="options" hidden>
+<div class="pair"><div id="map0"></div><div id="map1"></div></div>
+<div class="fields shared">
+<label>Currency<select id="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>TRY</option><option>CAD</option><option>AUD</option><option>INR</option><option>CHF</option><option>NZD</option><option>Other</option></select></label>
+<label>Allowed difference<input id="tol" value="0.00" inputmode="decimal" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="strict"> Match letter case</label></div>
+<p class="note">Use a single currency in both files. Amounts are compared as entered, without conversion. Repeated IDs always need review.</p>
+</div>
+</section>
+<div id="announcement" class="sr" aria-live="polite"></div>
+<div id="empty" hidden><i data-icon="sheet"></i><h2 id="emptyTitle"></h2><p id="emptyHint"></p></div>
+<div id="output" hidden>
+<section class="summary" aria-label="Summary"><div class="metric"><div id="ring"><span id="percent"></span></div><div><span>Matched groups</span><strong id="matched"></strong></div></div>
+<div class="metric"><div><span>Invoice total</span><strong id="inv"></strong></div></div>
+<div class="metric"><div><span>Payment total</span><strong id="pay"></strong></div></div>
+<div class="metric"><div><span>Invoices − payments</span><strong id="gap"></strong></div></div></section>
+<div id="invalidNote" hidden></div>
+<section class="panel results">
+<div class="toolbar line"><div class="tabs" aria-label="Results filter" role="group">
+<button id="all" aria-pressed="true">All<span></span></button>
+<button id="issues" aria-pressed="false">Needs review<span></span></button>
+<button id="matches" aria-pressed="false">Matched<span></span></button></div>
+<div class="filters">
+<label class="search"><i data-icon="search"></i><input id="q" aria-label="Search reference" placeholder="Search reference" type="search"></label>
+<select id="filter" aria-label="Filter by status"><option value="">All statuses</option></select></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>Reference</th><th>Status</th><th>Invoices</th><th>Payments</th><th>Difference</th><th><span class="sr">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="line pages"><span id="count"></span><div class="cluster"><button id="prev" aria-label="Previous page"><i data-icon="prev"></i></button><span id="page"></span><button id="next" aria-label="Next page"><i data-icon="next"></i></button></div></div>
+</section></div>
+<footer class="line"><span>Crosscheck &nbsp; / &nbsp; Built by Murat Önder</span><span>Local preview &nbsp; · &nbsp; v1.0</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="line"><h2 id="modalTitle"></h2><button id="close" aria-label="Close dialog"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+<template id="guide">
+<h3>1 &nbsp; Choose two files</h3><p>Use one row per reference in each file. Import .xlsx or UTF-8 .csv files with column names on the first row. Select the correct worksheet. Maximum 5 MB, 10,000 data rows and 100 columns per sheet.</p>
+<h3>2 &nbsp; Confirm the columns</h3><p>Choose a reference and an amount on each side. Use text for IDs with leading zeros and plain values instead of formulas. Select the number style for each file. Check both files use the same currency.</p>
+<h3>3 &nbsp; Review the differences</h3><p>Only one-to-one references can match. We trim outer spaces and ignore case by default. IDs that repeat, split payments and invalid fields stay visible. Select a row to inspect the original values.</p>
+<h3>4 &nbsp; Export your workbook</h3><p>The Excel export includes all groups, including those hidden by filters. It contains only the selected fields and source row numbers. The report is a snapshot. Use Next pair to clear the files and reuse your column choices in this tab if the headers match.</p>
+<p class="note">Files stay in memory in this tab. No uploads or bank connections. Close the tab to clear the workspace. Source files are never edited.</p>
+</template>
+<script src="exceljs-4.4.0.min.js"></script>
+<script src="engine.js"></script>
+<script src="files.js"></script>
+<script src="app.js"></script>
+</body></html>
