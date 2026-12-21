@@ -28,6 +28,8 @@ jobs:
         run: node verify.cjs
       - name: Check call cost calculations
         run: node call-costs/check.cjs
+      - name: Check SMS retries after a lost receipt
+        run: node --test call-delivery/retry.test.cjs
       - name: Check product video planning
         run: node --test product-video/check.cjs
       - name: Check Excel order matching rules
