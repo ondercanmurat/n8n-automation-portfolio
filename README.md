@@ -2,10 +2,11 @@
 
 **Murat Önder** · Computer engineer · [muratcanonder.com](https://muratcanonder.com/)
 
-I build n8n workflows for small teams that need to check records, control costs and follow up on service calls. These five examples use fictional data. You can inspect the results without installing n8n.
+I build n8n workflows for small teams that need to check records, control costs and follow up on service calls. The five workflows and the standalone Excel tool use fictional data. You can inspect the results without installing n8n.
 
 | Project | What the test showed | Evidence |
 | --- | --- | --- |
+| [**Excel order review**](excel-cleanup/) | 12 rows became 6 ready orders, 2 duplicate copies and 4 rows to review | [Before](excel-cleanup/before.xlsx) · [After](excel-cleanup/after.xlsx) · [Preview](excel-cleanup/preview.png) |
 | [**05 · Product video approval**](product-video/) | Six catalog rows produced one request preview. Three needed attention and two were repeats | [Run log](product-video/run.json) · [8 tests](product-video/check.cjs) |
 | [**04 · Call delivery**](call-delivery/) | One simulated owner text per service call, even after the test receiver restarted | [Owner alert](call-delivery/preview.png) · [11 checks](call-delivery/test-results.json) |
 | [**03 · Call costs**](call-costs/) | Rounding up to whole minutes added 13p across seven sample calls | [One-page report](call-costs/call-cost-audit.pdf) · [Run log](call-costs/run.json) |
