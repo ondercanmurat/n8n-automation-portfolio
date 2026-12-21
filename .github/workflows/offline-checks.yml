@@ -30,3 +30,5 @@ jobs:
         run: node call-costs/check.cjs
       - name: Check product video planning
         run: node --test product-video/check.cjs
+      - name: Check Excel order matching rules
+        run: node --test excel-cleanup/check.cjs
