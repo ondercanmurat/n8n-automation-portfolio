@@ -28,6 +28,17 @@ sequenceDiagram
 
 The [recorded events](recording.json) show one row, one email, one text and two attempts to reach the agency for this call. All destinations are local test services.
 
+## What if the text was saved but the receipt never arrived?
+
+Run `node --test call-delivery/retry.test.cjs` from the repository root with Node.js 24. The [two tests](retry.test.cjs) cancel the client request immediately after the simulated SMS is stored. They use the local receiver on a temporary loopback port and an in-memory database. No n8n instance or SMS provider is involved.
+
+| Retry for the same call and destination | Receiver response | Stored texts |
+|---|---|---|
+| Same message | 200 confirms the original write | One |
+| Different message | 409 flags the conflict for review | One, unchanged |
+
+These checks exercise the receiver separately from the 11 n8n checks below.
+
 ## See the workflow
 
 Open [index.html](index.html) in a browser from the extracted folder. The self-contained English player shows three recorded local n8n executions. Press **Play**, or skip to **Duplicate**, **Retry** or **Results**. Expand the execution timings and sample requests below the player.

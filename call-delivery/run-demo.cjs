@@ -2,6 +2,7 @@
 // Local-only test endpoints. No outbound connections except to the loopback n8n webhook.
 const http=require('node:http'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{setTimeout:wait}=require('node:timers/promises');
+const {isDeepStrictEqual}=require('node:util');
 const {DatabaseSync}=require('node:sqlite');
 const os=require('node:os');
 const first={site:'ATL',callId:'ATL-1042',contact:'Maya R.',callbackNumber:'+14045550142',service:'AC repair',area:'Decatur',summary:'AC stopped cooling.',priority:'High',next:'Call back before noon.',time:'09:14 ET'};
@@ -14,6 +15,7 @@ function createLab({slow=false,observe=()=>{},database=':memory:'}={}){
  const lookup=db.prepare('SELECT state FROM calls WHERE id=?');
  const store=db.prepare('INSERT INTO calls VALUES(?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state');
  const put=db.prepare('INSERT OR IGNORE INTO deliveries VALUES(?,?,?)');
+ const saved=db.prepare('SELECT body FROM deliveries WHERE id=? AND dest=?');
  const seen=db.prepare('SELECT dest FROM deliveries WHERE id=? ORDER BY rowid');
  function getCall(key){
   const prior=lookup.get(key);
@@ -59,6 +61,9 @@ function createLab({slow=false,observe=()=>{},database=':memory:'}={}){
    if(put.run(key,dest,JSON.stringify(body)).changes===1){
      item.done.add(dest);outbox[dest].push(body);
      log('write',{...ref,dest,code:200,body});
+   }else if(!isDeepStrictEqual(JSON.parse(saved.get(key,dest).body),body)){
+     // A receipt for the original payload cannot confirm a different message.
+     return reply(409,{error:'delivery payload conflict'});
    }
    return reply(200,{...p,confirmations:[...getCall(key).done]});
   }catch(err){return reply(400,{error:err.message})}
@@ -72,7 +77,7 @@ function createLab({slow=false,observe=()=>{},database=':memory:'}={}){
  }
  function counts(){return endpoints.map(k=>outbox[k].length)}
  return {events,outbox,counts,send,log,now,
-  listen:()=>new Promise((ok,no)=>{server.once('error',no);server.listen(17951,'127.0.0.1',ok)}),
+  listen:(port=17951)=>new Promise((ok,no)=>{server.once('error',no);server.listen(port,'127.0.0.1',()=>ok(server.address().port))}),
   close:()=>new Promise(resolve=>{server.close(()=>{db.close();resolve()});server.closeAllConnections()})};
 }
 async function verify(){
