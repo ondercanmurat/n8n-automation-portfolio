@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order review · Excel cleanup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#163631;font:15px/1.5 "Segoe UI",sans-serif}main,nav>div{width:min(1130px,93%);margin:auto}nav{background:#103b33;color:white}
+nav>div,.row,.brand,.actions,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav>div{height:65px}.brand{font-size:18px;font-weight:600;letter-spacing:-.4px}.mark{display:flex;align-items:end;gap:3px;transform:skewX(-17deg)}
+.mark i{display:block;background:#adf2be;width:6px;height:20px}.mark i:first-child{height:12px}.mark i:last-child{height:26px}
+.privacy{font-size:13px;color:#e1f8eb}.privacy:before{content:"";display:inline-block;width:7px;height:7px;background:#9ff3af;border-radius:50%;margin-right:8px}
+.top{margin:32px 0 22px;flex-wrap:wrap}h1{font-size:36px;letter-spacing:-1.45px;line-height:1.15;margin:0 0 8px}p{margin:0;color:#586e69}button,summary{cursor:pointer}button{font:600 14px "Segoe UI",sans-serif;color:#15473e;border-radius:9px;background:white;border:1px solid #c9d6d0;padding:12px 17px}
+button:hover{border-color:#00755e}button:focus-visible,summary:focus-visible{outline:3px solid #2481cc}button:disabled{opacity:.5;cursor:wait}
+.primary{color:white;background:#006652;border-color:#006652}.primary:hover{background:#004c40}.actions{flex-wrap:wrap;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 22px}
+.cards button{text-align:left;padding:16px 19px;font-weight:400;color:#506760;border:1px solid #dbe4df;box-shadow:0 2px 4px #1e423207}
+.cards button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #246255;border-color:#246255;background:#f0faf3}
+.cards strong{font-weight:600;font-size:32px;display:block;color:#153831;letter-spacing:-1px;margin:4px 0}.cards span{font-weight:600;color:#25443e}
+small{font-size:13px}article{border-radius:13px;overflow:hidden;background:white;border:1px solid #dce4e0}.row{padding:16px 20px;flex-wrap:wrap}
+#file{font-weight:600;font-size:16px;overflow-wrap:anywhere}#count{color:#596d68;margin-left:12px}input[type=search]{border:1px solid #d7e2dd;padding:9px 12px;border-radius:7px;font:14px "Segoe UI";width:235px}
+.scroll{overflow:auto;max-height:630px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:11px 18px;border-bottom:1px solid #e9efeb}thead{position:sticky;top:0;background:#f0f4f2;color:#526661;font-size:12px}th{font-weight:600}
+td:first-child,td:last-child{color:#536b65}td:nth-child(2){font-weight:600;white-space:pre}td:nth-child(3){white-space:pre}td:nth-child(4),th:nth-child(4){text-align:right}tbody tr:hover{background:#f8faf9}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}.Ready{background:#daf5e7;color:#056245}.Review{background:#fff0d2;color:#874705}.Duplicate{background:#e9eefb;color:#375486}
+details{font-size:14px;margin:18px 0;color:#45625b}details p{margin:10px 0;max-width:84ch}summary{font-weight:600}.foot{padding:14px 19px;font-size:13px;color:#536b65}
+#error:not(:empty){margin:14px 0;padding:14px;background:#fff2d8;color:#7b4309;border-radius:8px}
+@media(max-width:720px){.cards{grid-template-columns:1fr 1fr;gap:8px}.cards button{padding:12px}h1{font-size:29px}.top{margin:22px 0}.cards small{font-size:12px}.privacy{font-size:11px}.brand{font-size:16px}button{padding:11px 12px}.row{padding:12px}.row input{width:100%}}
+@media(max-width:720px){
+table,tbody{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);display:block}
+tbody tr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:12px 14px;border-top:1px solid #e5ece9}
+tbody td:nth-child(n){border:0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-width:0}
+td:first-child{grid-area:3/2;font-size:12px;justify-self:end}td:first-child:before{content:"Row "}
+td:nth-child(2){grid-area:1/1}td:nth-child(2):before{content:"ID  "}
+td:nth-child(3){grid-area:2/1}td:nth-child(4){grid-area:2/2;justify-self:end}
+td:nth-child(5){grid-area:1/2;justify-self:end}td:last-child{grid-area:3/1;font-size:12px}
+}
+[hidden]{display:none!important}
+.top{margin:24px 0 20px}
+#mapping{padding:19px 21px;border:1px solid #d6e2dd;border-radius:14px;background:white}
+#mapping header,#mapping footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+#mapping header{margin-bottom:16px}h2{margin:0;font-size:19px;letter-spacing:-.45px}
+#source{font-size:13px;color:#496961;overflow-wrap:anywhere}
+#columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+#columns label{font-size:13px;font-weight:600;color:#45625b;min-width:0}
+select{display:block;color:#123f35;background:#f7faf8;border:1px solid #c4d6d0;width:100%;font:600 15px "Segoe UI",sans-serif;padding:10px 9px;margin:5px 0 7px;border-radius:8px;cursor:pointer}
+select:focus{outline:2px solid #06735a}select[aria-invalid=true]{border-color:#c38030;background:#fff8ec}
+#columns small{font-weight:400;display:block;color:#58756a;overflow:hidden;white-space:pre;text-overflow:ellipsis}
+#mapping footer{margin-top:17px;padding-top:14px;border-top:1px solid #e2ebe6}
+#hint{font-size:14px;flex:1;min-width:180px}#hint.warn{color:#91470a}
+#mapping button{padding:9px 14px}#apply:disabled{cursor:default;opacity:1;color:#186045;background:#e0f4e9;border-color:#d6ecde}
+#apply.pending:disabled{color:#56645e;background:#edf1f0;border-color:#edf1f0}
+#export:disabled{cursor:default}.cards button{padding:12px 18px}.cards strong{font-size:28px;margin:2px 0}
+.cards{margin:14px 0}.link{font-size:13px;padding:4px 0;background:none;border:0;color:#006550;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:720px){#columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}#mapping{padding:14px}#mapping footer .actions{width:100%;justify-content:flex-end}.cards button{padding:11px}#source{max-width:100%}select{font-size:14px;padding:9px 3px}#mapping header{gap:4px}}
+</style></head>
+<body>
+<nav><div><div class="brand"><span class="mark"><i></i><i></i><i></i></span>Order review</div><span class="privacy">Processed on this device</span></div></nav>
+<main>
+<section class="top"><div><h1>Clean your order list</h1><p>Keep one copy of each order. Check conflicting rows before import.</p></div>
+<div class="actions"><input id="upload" type="file" accept=".xlsx" hidden><button id="open">Open Excel file</button><button class="primary" id="export">Download results ↓</button></div>
+</section>
+<div id="error" role="alert"></div>
+<section id="mapping">
+<header><h2>Match your columns</h2><span id="source"></span></header>
+<div id="columns"></div>
+<footer><p id="hint" role="status"></p><div class="actions"><button id="guess">Suggest again</button><button id="apply" class="primary">Apply mapping</button></div></footer>
+</section>
+<div id="results">
+<section class="cards" aria-label="Filter by decision">
+<button data-kind="All"><span>All rows</span><strong>–</strong><small>Original order list</small></button>
+<button data-kind="Ready"><span>Ready</span><strong>–</strong><small>Keep for import</small></button>
+<button data-kind="Duplicate"><span>Duplicates</span><strong>–</strong><small>Matching copies</small></button>
+<button data-kind="Review"><span>Review</span><strong>–</strong><small>Resolve before import</small></button>
+</section>
+<article>
+<div class="row"><div><span id="file"></span><small id="count" aria-live="polite"></small></div><input type="search" placeholder="Search ID or customer" aria-label="Search ID or customer" id="search"></div>
+<div class="scroll"><table><thead><tr><th>Row</th><th>Order ID</th><th>Customer</th><th>Amount</th><th>Decision</th><th>Reason</th></tr></thead><tbody id="records"></tbody></table></div>
+<div class="foot">The download includes all rows in three sheets. Filters only change this view.</div>
+</article></div>
+<div class="actions" style="justify-content:flex-start;margin-top:12px;gap:22px"><button class="link" id="before">Download sample input</button><button class="link" id="reset">Reload example</button></div>
+<details><summary>File format &amp; matching rules</summary>
+<p>Use a trusted .xlsx file with one visible sheet and one row per order. Use 4–40 named columns in any order. Match four of them above. Suggestions recognise common English and Turkish headers. Check the examples before applying. Keep IDs with leading zeros as text. Use USD, EUR, GBP or TRY and numeric amounts with up to two decimal places. Maximum 5,000 orders and 2 MB.</p>
+<p>Only exact matches across all source columns can be removed from the import list. If an ID has conflicting details, every row with that ID goes to Review. IDs are case-sensitive. No fuzzy matching. Blank rows are ignored. The result keeps values and column order, not source formatting. Paste formulas as values.</p>
+</details>
+</main>
+<!-- BUILD -->
+</body></html>
