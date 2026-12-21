@@ -34,3 +34,5 @@ jobs:
         run: node --test product-video/check.cjs
       - name: Check Excel order matching rules
         run: node --test excel-cleanup/check.cjs
+      - name: Check Crosscheck reconciliation and Excel round trips
+        run: node --test crosscheck/test.cjs crosscheck/workbook.test.cjs
