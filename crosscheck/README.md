@@ -41,4 +41,22 @@ node --test crosscheck/test.cjs crosscheck/workbook.test.cjs
 
 Tests cover integer-cent arithmetic, locale rules, repeated references, row preservation, malformed files and a workbook round trip. Sample data is fictional.
 
+### Optional browser check
+
+To check the download a reviewer actually receives, run the browser test from the repository root. It opens the local HTML file in a fresh offline browser context. All seven source rows are fictional and generated in memory.
+
+The test needs Node.js 24 or newer, Playwright and Chromium. If you already have Playwright on the Node module path and its Chromium browser installed, run `node --test crosscheck/browser-check.cjs`. For a separate setup with an existing Google Chrome installation, use the following PowerShell commands. Only the dependency installation needs network access.
+
+```powershell
+$tools = Join-Path ([IO.Path]::GetTempPath()) ("crosscheck-" + [guid]::NewGuid())
+npm install --prefix $tools --no-save --no-audit --no-fund playwright@1.62.1
+$env:NODE_PATH = Join-Path $tools 'node_modules'
+$env:CROSSCHECK_BROWSER = 'chrome'
+node --test crosscheck/browser-check.cjs
+```
+
+The check maps the second sheet of an XLSX file and a decimal-comma CSV. It blocks mixed currencies, then compares a corrected pair. Two payments of €60 and €80 still need review against one €140 invoice. Even with only that reference visible, the downloaded workbook must include all three groups, all seven source rows and the €0.01 difference on a separate invoice. Starting the next pair must disable the previous export.
+
+This optional check runs separately from the 25 offline tests above and from GitHub Actions.
+
 The bundled ExcelJS 4.4.0 browser build and Inter typeface have their own licenses in [exceljs-LICENSE.txt](exceljs-LICENSE.txt) and [License-Inter.txt](License-Inter.txt).
