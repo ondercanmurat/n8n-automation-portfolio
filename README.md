@@ -14,6 +14,10 @@ I build n8n workflows for small teams that need to check records, control costs 
 | **02 · Invoice intake** | A £42 change on an existing invoice went to review | [Decision](invoice-preview.png) · [Excel audit](invoice-audit.xlsx) |
 | **01 · Event registration** | One attendee kept both bookings across two events. A repeat was excluded | [Decision](preview-en.png) · [Ready list](ready.csv) |
 
+**Run the offline checks** with Node.js 24 or newer from the extracted folder. Use `node offline-checks.cjs` to see the results or `node offline-checks.cjs > results.md` to save the table. GitHub Actions shows the same table in the job summary.
+
+Each row covers one check group. If a command fails, the others still run and the process exits with an error. Diagnostics go to stderr. The [browser check](crosscheck/#optional-browser-check) and [full n8n replay](call-delivery/) require separate setups and appear as skipped.
+
 **For a small pilot**, send the field names and one anonymised example of the outcome you expect. I’ll confirm the matching rules, exceptions and acceptance test before quoting the work.
 
 For offline demos, select **Code → Download ZIP** and extract the folder. Open `crosscheck/index.html` to compare two Excel or CSV files. Open `call-delivery/index.html` for the English replay. The call pricing, invoice and registration demos support English and Turkish. Open `call-costs/index.html`, `invoice-demo.html` or `index.html` respectively. The video example includes an importable workflow and a recorded decision log.
